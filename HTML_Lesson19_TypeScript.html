@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ክፍል 19 | TypeScript 🔷</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Noto+Sans+Ethiopic:wght@300;400;700;900&family=Clash+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <style>
+    /* ════════════════════════════════════════════════
+       DESIGN: "Electric Blueprint"
+       Deep navy + electric blue + white ink
+       Technical blueprint aesthetic meets modern luxury
+    ════════════════════════════════════════════════ */
+    :root {
+      --ink:    #0a0e1a;
+      --deep:   #080c18;
+      --surf:   #0d1428;
+      --card:   #101830;
+      --border: #1a2a4a;
+      --b2:     #243560;
+      --blue:   #2563eb;
+      --elec:   #3b82f6;
+      --sky:    #60a5fa;
+      --ice:    #bfdbfe;
+      --white:  #f0f6ff;
+      --gold:   #fbbf24;
+      --green:  #34d399;
+      --red:    #f87171;
+      --purple: #a78bfa;
+      --dim:    #4a6080;
+      --dim2:   #7a9ab8;
+      --code:   #050916;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+
+    body {
+      background: var(--ink);
+      color: var(--white);
+      font-family: 'Noto Sans Ethiopic', sans-serif;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* ── Blueprint grid ── */
+    .bp-grid {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(37,99,235,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37,99,235,0.04) 1px, transparent 1px),
+        linear-gradient(rgba(37,99,235,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37,99,235,0.02) 1px, transparent 1px);
+      background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+      animation: gridPulse 8s ease-in-out infinite alternate;
+    }
+    @keyframes gridPulse {
+      0%   { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+
+    /* ── Glowing scan line ── */
+    .scan-line {
+      position: fixed; left: 0; right: 0; height: 2px; z-index: 1; pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(59,130,246,0.6), transparent);
+      animation: scanDown 8s linear infinite;
+      filter: blur(1px);
+    }
+    @keyframes scanDown {
+      0%   { top: -2px; opacity: 0; }
+      5%   { opacity: 1; }
+      95%  { opacity: 1; }
+      100% { top: 100vh; opacity: 0; }
+    }
+
+    /* ── Corner decorations ── */
+    .corner { position: fixed; width: 60px; height: 60px; z-index: 1; pointer-events: none; }
+    .corner-tl { top: 20px; left: 20px; border-top: 1px solid rgba(59,130,246,0.3); border-left: 1px solid rgba(59,130,246,0.3); }
+    .corner-tr { top: 20px; right: 20px; border-top: 1px solid rgba(59,130,246,0.3); border-right: 1px solid rgba(59,130,246,0.3); }
+    .corner-bl { bottom: 20px; left: 20px; border-bottom: 1px solid rgba(59,130,246,0.3); border-left: 1px solid rgba(59,130,246,0.3); }
+    .corner-br { bottom: 20px; right: 20px; border-bottom: 1px solid rgba(59,130,246,0.3); border-right: 1px solid rgba(59,130,246,0.3); }
+
+    /* ── Ambient glows ── */
+    .glow-1 { position:fixed; width:700px; height:700px; border-radius:50%; background:radial-gradient(circle,rgba(37,99,235,0.08),transparent 70%); top:-200px; left:-200px; pointer-events:none; z-index:0; animation:floatA 15s ease-in-out infinite; }
+    .glow-2 { position:fixed; width:500px; height:500px; border-radius:50%; background:radial-gradient(circle,rgba(167,139,250,0.06),transparent 70%); bottom:-100px; right:-100px; pointer-events:none; z-index:0; animation:floatB 18s ease-in-out infinite; }
+    @keyframes floatA { 0%,100%{transform:translate(0,0)} 50%{transform:translate(60px,60px)} }
+    @keyframes floatB { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-60px,-40px)} }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 40px 20px 100px; position: relative; z-index: 2; }
+
+    /* ══ HERO ══ */
+    .hero {
+      text-align: center; padding: 70px 20px 60px;
+      position: relative;
+    }
+
+    /* Rotating ring */
+    .hero-ring {
+      width: 160px; height: 160px;
+      margin: 0 auto 32px;
+      position: relative;
+    }
+    .ring-outer {
+      width: 160px; height: 160px; border-radius: 50%;
+      border: 1px solid rgba(59,130,246,0.2);
+      position: absolute; top: 0; left: 0;
+      animation: rotateSlow 20s linear infinite;
+    }
+    .ring-outer::before {
+      content: ''; position: absolute;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--elec); top: -4px; left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 0 12px var(--elec);
+    }
+    .ring-mid {
+      width: 120px; height: 120px; border-radius: 50%;
+      border: 1px solid rgba(96,165,250,0.15);
+      position: absolute; top: 20px; left: 20px;
+      animation: rotateSlow 14s linear infinite reverse;
+    }
+    .ring-mid::before {
+      content: ''; position: absolute;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--purple); bottom: -3px; left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 0 10px var(--purple);
+    }
+    .ring-inner {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: linear-gradient(135deg, rgba(37,99,235,0.15), rgba(167,139,250,0.1));
+      border: 1px solid rgba(37,99,235,0.3);
+      position: absolute; top: 40px; left: 40px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px;
+      box-shadow: 0 0 30px rgba(37,99,235,0.2), inset 0 0 20px rgba(37,99,235,0.1);
+    }
+    @keyframes rotateSlow { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid rgba(59,130,246,0.25);
+      padding: 6px 18px; border-radius: 999px;
+      font-family: 'Fira Code', monospace; font-size: 11px;
+      color: var(--sky); letter-spacing: 2px; margin-bottom: 24px;
+      background: rgba(59,130,246,0.06);
+      animation: fadeD 0.8s ease both;
+    }
+    .dot-pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 1.5s infinite; }
+    @keyframes blink { 0%,100%{opacity:1;box-shadow:0 0 4px var(--green)} 50%{opacity:0.2;box-shadow:none} }
+
+    .hero-eyebrow { font-family: 'Fira Code', monospace; font-size: 11px; color: var(--gold); letter-spacing: 5px; margin-bottom: 20px; animation: fadeD 0.8s 0.1s ease both; }
+
+    .hero-title {
+      font-size: clamp(3.5rem, 10vw, 7rem);
+      font-weight: 900; line-height: 0.9;
+      letter-spacing: -2px; margin-bottom: 22px;
+      animation: fadeD 0.8s 0.15s ease both;
+    }
+    .ht1 {
+      display: block; color: transparent;
+      -webkit-text-stroke: 1px rgba(59,130,246,0.4);
+      font-family: 'Fira Code', monospace;
+      font-size: 0.55em; letter-spacing: 8px;
+      color: var(--dim); margin-bottom: 4px;
+      -webkit-text-stroke: 0;
+    }
+    .ht2 {
+      display: block; font-family: 'Fira Code', monospace;
+      background: linear-gradient(135deg, var(--white) 0%, var(--sky) 40%, var(--elec) 70%, var(--purple) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; filter: drop-shadow(0 0 30px rgba(59,130,246,0.4));
+    }
+    .ht3 {
+      display: block; font-size: 0.28em;
+      font-family: 'Fira Code', monospace; letter-spacing: 4px;
+      color: var(--dim2); -webkit-text-fill-color: var(--dim2);
+      margin-top: 8px;
+    }
+
+    .hero-sub { color: var(--dim2); font-size: 15px; line-height: 1.85; max-width: 560px; margin: 0 auto 28px; animation: fadeD 0.8s 0.25s ease both; }
+
+    /* JS vs TS tag comparison */
+    .lang-compare {
+      display: inline-flex; gap: 4px; align-items: center;
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+      padding: 8px 16px; border-radius: 12px; margin-bottom: 28px;
+      animation: fadeD 0.8s 0.3s ease both;
+    }
+    .lang-pill { padding: 6px 14px; border-radius: 8px; font-family: 'Fira Code', monospace; font-size: 13px; font-weight: 700; }
+    .lp-js { background: rgba(251,191,36,0.15); color: var(--gold); border: 1px solid rgba(251,191,36,0.2); }
+    .lp-ts { background: rgba(37,99,235,0.15); color: var(--sky); border: 1px solid rgba(37,99,235,0.2); }
+    .lp-arrow { color: var(--green); font-size: 18px; margin: 0 4px; }
+    .lp-label { font-size: 12px; color: var(--dim2); }
+
+    .creator-pill { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 8px 18px; border-radius: 12px; animation: fadeD 0.8s 0.35s ease both; }
+    .cp-av { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg,var(--elec),var(--purple)); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: #000; }
+    .cp-txt { font-size: 13px; color: var(--dim2); }
+    .cp-txt strong { color: var(--sky); }
+
+    /* ══ SECTION ══ */
+    .sec { margin-bottom: 56px; }
+    .sec-hdr { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; position: relative; }
+    .sec-n { font-family: 'Fira Code', monospace; font-size: 10px; color: var(--elec); letter-spacing: 3px; opacity: 0.4; }
+    .sec-ico { font-size: 22px; }
+    .sec-ttl { font-size: 1.3rem; font-weight: 700; color: var(--white); font-family: 'Fira Code', monospace; }
+    .sec-sub { font-size: 11px; color: var(--dim); font-family: 'Fira Code', monospace; margin-left: 6px; }
+    .sec-ln { flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+
+    /* ══ CARD ══ */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 28px; margin-bottom: 14px;
+      position: relative; overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.23,1,0.32,1);
+    }
+    .card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; }
+    .card:hover { transform: translateY(-3px); }
+    .card p { color: var(--dim2); line-height: 1.9; font-size: 14.5px; }
+    .card p strong { color: var(--white); }
+    .cb { border-color: rgba(37,99,235,0.2); }  .cb::before { background: linear-gradient(90deg,var(--elec),transparent); }
+    .cb:hover { border-color: rgba(59,130,246,0.4); box-shadow: 0 12px 40px rgba(37,99,235,0.1), 0 0 0 1px rgba(37,99,235,0.1); }
+    .cg { border-color: rgba(52,211,153,0.15); } .cg::before { background: linear-gradient(90deg,var(--green),transparent); }
+    .cg:hover { border-color: rgba(52,211,153,0.35); box-shadow: 0 12px 40px rgba(52,211,153,0.08); }
+    .cp { border-color: rgba(167,139,250,0.15); } .cp::before { background: linear-gradient(90deg,var(--purple),transparent); }
+    .cp:hover { border-color: rgba(167,139,250,0.35); box-shadow: 0 12px 40px rgba(167,139,250,0.08); }
+    .cgo { border-color: rgba(251,191,36,0.15); } .cgo::before { background: linear-gradient(90deg,var(--gold),transparent); }
+    .cgo:hover { border-color: rgba(251,191,36,0.3); box-shadow: 0 12px 40px rgba(251,191,36,0.08); }
+
+    /* ══ JS → TS TRANSFORMATION VISUAL ══ */
+    .transform-vis {
+      display: grid; grid-template-columns: 1fr 50px 1fr;
+      gap: 0; margin: 16px 0; align-items: stretch;
+    }
+    .tv-panel { border-radius: 14px; overflow: hidden; }
+    .tv-header { padding: 10px 16px; font-family: 'Fira Code', monospace; font-size: 11px; font-weight: 700; letter-spacing: 2px; }
+    .tv-body { padding: 16px; font-family: 'Fira Code', monospace; font-size: 12.5px; line-height: 1.8; }
+    .tv-js { background: rgba(251,191,36,0.06); border: 1px solid rgba(251,191,36,0.15); }
+    .tv-js .tv-header { color: var(--gold); background: rgba(251,191,36,0.08); border-bottom: 1px solid rgba(251,191,36,0.1); }
+    .tv-ts { background: rgba(37,99,235,0.06); border: 1px solid rgba(37,99,235,0.15); }
+    .tv-ts .tv-header { color: var(--sky); background: rgba(37,99,235,0.08); border-bottom: 1px solid rgba(37,99,235,0.1); }
+    .tv-arrow { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; }
+    .tva-icon { font-size: 28px; color: var(--green); filter: drop-shadow(0 0 8px var(--green)); }
+    .tva-txt { font-size: 10px; color: var(--green); font-family: 'Fira Code', monospace; letter-spacing: 1px; }
+
+    /* ══ TYPE CARDS ══ */
+    .types-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 16px 0; }
+    .type-card {
+      border-radius: 14px; padding: 16px; text-align: center;
+      border: 1px solid; cursor: default;
+      transition: all 0.3s; position: relative; overflow: hidden;
+    }
+    .type-card::after { content: ''; position: absolute; inset: 0; background: inherit; opacity: 0; transition: opacity 0.3s; }
+    .type-card:hover { transform: translateY(-4px) scale(1.02); }
+    .type-card:hover::after { opacity: 0.05; }
+    .tc-type { font-family: 'Fira Code', monospace; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .tc-example { font-family: 'Fira Code', monospace; font-size: 11px; margin-bottom: 6px; opacity: 0.7; }
+    .tc-desc { font-size: 11.5px; color: var(--dim2); line-height: 1.4; }
+    .t-str    { background: rgba(52,211,153,0.06); border-color: rgba(52,211,153,0.2); }  .t-str .tc-type { color: var(--green); }
+    .t-num    { background: rgba(251,146,60,0.06); border-color: rgba(251,146,60,0.2); }  .t-num .tc-type { color: #fb923c; }
+    .t-bool   { background: rgba(167,139,250,0.06);border-color: rgba(167,139,250,0.2); } .t-bool .tc-type{ color: var(--purple); }
+    .t-arr    { background: rgba(96,165,250,0.06); border-color: rgba(96,165,250,0.2); }  .t-arr .tc-type { color: var(--sky); }
+    .t-obj    { background: rgba(251,191,36,0.06); border-color: rgba(251,191,36,0.2); }  .t-obj .tc-type { color: var(--gold); }
+    .t-void   { background: rgba(248,113,113,0.06);border-color: rgba(248,113,113,0.2); } .t-void .tc-type{ color: var(--red); }
+    .t-any    { background: rgba(156,163,175,0.06);border-color: rgba(156,163,175,0.2); } .t-any .tc-type { color: #9ca3af; }
+    .t-union  { background: rgba(236,72,153,0.06); border-color: rgba(236,72,153,0.2); }  .t-union .tc-type{ color: #f472b6; }
+
+    /* ══ ERROR DETECTOR VISUAL ══ */
+    .error-vis {
+      background: var(--code); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; margin: 16px 0;
+    }
+    .ev-bar { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02); }
+    .ev-dots { display: flex; gap: 6px; }
+    .ev-dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .ev-file { font-family: 'Fira Code', monospace; font-size: 11px; color: var(--dim); }
+    .ev-body { padding: 20px; font-family: 'Fira Code', monospace; font-size: 12.5px; line-height: 2; }
+    .line-ok  { color: #e2e8f0; }
+    .line-err { color: #e2e8f0; position: relative; }
+    .line-err .squiggle {
+      position: relative; display: inline;
+      background: linear-gradient(90deg,transparent 0,transparent 0) no-repeat bottom/4px 2px,
+                  repeating-linear-gradient(90deg,#ef4444 0,#ef4444 4px,transparent 4px,transparent 8px) bottom/auto 2px;
+      background-color: rgba(239,68,68,0.08); padding: 2px 4px; border-radius: 3px;
+    }
+    .err-msg {
+      display: block; margin-top: 2px; margin-left: 20px;
+      background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.15);
+      border-radius: 6px; padding: 6px 12px; font-size: 11px; color: #f87171;
+    }
+    .ts-hint {
+      display: block; margin-top: 2px; margin-left: 20px;
+      background: rgba(52,211,153,0.06); border: 1px solid rgba(52,211,153,0.15);
+      border-radius: 6px; padding: 6px 12px; font-size: 11px; color: var(--green);
+    }
+
+    /* ══ CODE ══ */
+    .code-wrap { background: var(--code); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin: 16px 0; }
+    .code-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border); }
+    .code-dots { display: flex; gap: 6px; }
+    .code-dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .cd-r{background:#ff5f57}.cd-y{background:#febc2e}.cd-g{background:#28c840}
+    .code-lbl { font-family: 'Fira Code', monospace; font-size: 11px; color: var(--dim); }
+    pre { padding: 22px 20px; font-family: 'Fira Code', monospace; font-size: 12.5px; line-height: 1.9; overflow-x: auto; color: #e2e8f0; }
+    .kw   { color: #c084fc; } .str  { color: #6bcb77; } .num  { color: #fb923c; }
+    .fn   { color: #61dafb; } .cm   { color: #2a4060; font-style: italic; }
+    .ty   { color: #60a5fa; } .iface{ color: #fbbf24; } .prop { color: #34d399; }
+    .err-c{ color: #f87171; text-decoration: underline wavy #f87171; }
+    .ok-c { color: #34d399; }
+
+    /* ══ LIVE TS PLAYGROUND ══ */
+    .playground {
+      border: 1px solid rgba(37,99,235,0.2);
+      border-radius: 22px; overflow: hidden;
+      background: var(--surf);
+      box-shadow: 0 0 80px rgba(37,99,235,0.07), 0 0 0 1px rgba(37,99,235,0.05);
+    }
+    .pg-topbar {
+      background: linear-gradient(135deg,rgba(37,99,235,0.08),rgba(167,139,250,0.05));
+      padding: 14px 22px; border-bottom: 1px solid rgba(37,99,235,0.12);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .pg-title { font-family: 'Fira Code', monospace; font-weight: 700; font-size: 14px; color: var(--sky); display: flex; align-items: center; gap: 8px; }
+    .pg-status { display: flex; align-items: center; gap: 6px; font-family: 'Fira Code', monospace; font-size: 11px; color: var(--green); }
+    .pg-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); animation: blink 1.5s infinite; }
+
+    .pg-tabs { display: flex; border-bottom: 1px solid var(--border); }
+    .pg-tab { padding: 11px 18px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--dim); border-bottom: 2px solid transparent; transition: all 0.2s; font-family: 'Fira Code', monospace; }
+    .pg-tab.on { color: var(--sky); border-bottom-color: var(--sky); background: rgba(37,99,235,0.04); }
+    .pg-tab:hover:not(.on) { color: var(--white); background: rgba(255,255,255,0.02); }
+
+    .pg-body { padding: 22px; }
+    .pg-panel { display: none; animation: fadeU 0.3s ease; }
+    .pg-panel.on { display: block; }
+
+    /* Type checker */
+    .checker-grid { display: flex; flex-direction: column; gap: 12px; }
+    .chk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; }
+    .chk-inp-wrap { position: relative; }
+    .chk-inp { width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 10px; color: var(--white); font-size: 13px; outline: none; font-family: 'Fira Code', monospace; transition: all 0.2s; }
+    .chk-inp:focus { border-color: rgba(59,130,246,0.4); box-shadow: 0 0 0 3px rgba(59,130,246,0.08); }
+    .chk-type-label { font-size: 10px; color: var(--dim); font-family: 'Fira Code', monospace; margin-bottom: 4px; letter-spacing: 1px; }
+    .chk-result { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 10px; font-family: 'Fira Code', monospace; font-size: 12px; transition: all 0.3s; }
+    .res-ok  { background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.2); color: var(--green); }
+    .res-err { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color: var(--red); }
+    .res-neu { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: var(--dim2); }
+
+    /* Interface builder */
+    .iface-builder { background: var(--code); border-radius: 14px; overflow: hidden; }
+    .ib-header { padding: 12px 18px; background: rgba(251,191,36,0.06); border-bottom: 1px solid rgba(251,191,36,0.1); font-family: 'Fira Code', monospace; font-size: 12px; color: var(--gold); }
+    .ib-fields { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+    .ib-row { display: grid; grid-template-columns: 1fr 100px auto; gap: 8px; align-items: center; }
+    .ib-inp { padding: 8px 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 8px; color: var(--white); font-size: 12px; outline: none; font-family: 'Fira Code', monospace; width: 100%; }
+    .ib-inp:focus { border-color: rgba(251,191,36,0.3); }
+    .ib-sel { padding: 8px 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 8px; color: var(--dim2); font-size: 11px; outline: none; cursor: pointer; font-family: 'Fira Code', monospace; width: 100%; }
+    .ib-del { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); color: var(--red); border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 12px; transition: all 0.2s; }
+    .ib-del:hover { background: rgba(239,68,68,0.18); }
+    .ib-add-btn { margin: 8px 18px 14px; padding: 8px 16px; background: rgba(37,99,235,0.1); border: 1px solid rgba(37,99,235,0.2); border-radius: 8px; color: var(--sky); font-size: 12px; font-weight: 700; cursor: pointer; font-family: 'Fira Code', monospace; width: calc(100% - 36px); }
+    .ib-output { margin: 0 18px 18px; background: rgba(37,99,235,0.04); border: 1px solid rgba(37,99,235,0.1); border-radius: 10px; padding: 14px 16px; font-family: 'Fira Code', monospace; font-size: 12px; line-height: 1.9; }
+
+    /* Error catcher game */
+    .error-game { }
+    .eg-desc { font-size: 13px; color: var(--dim2); margin-bottom: 14px; line-height: 1.7; }
+    .eg-code-area {
+      background: var(--code); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 12px;
+      font-family: 'Fira Code', monospace; font-size: 12.5px; line-height: 1.9;
+    }
+    .eg-options { display: flex; flex-direction: column; gap: 8px; }
+    .eg-opt { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 11px 16px; font-size: 13px; color: var(--dim2); cursor: pointer; transition: all 0.2s; font-family: 'Fira Code', monospace; }
+    .eg-opt:hover { background: rgba(37,99,235,0.07); border-color: rgba(37,99,235,0.2); color: var(--white); }
+    .eg-opt.correct { background: rgba(52,211,153,0.08); border-color: rgba(52,211,153,0.4); color: var(--green); }
+    .eg-opt.wrong   { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); color: var(--red); }
+    .eg-feedback { margin-top: 12px; padding: 12px 16px; border-radius: 10px; font-size: 13px; display: none; line-height: 1.7; }
+    .eg-feedback.show { display: block; }
+    .eg-feedback.ok  { background: rgba(52,211,153,0.08); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+    .eg-feedback.bad { background: rgba(239,68,68,0.08); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+
+    /* ══ COMPARISON TABLE ══ */
+    .cmp-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    .cmp-table th { padding: 12px 16px; font-family: 'Fira Code', monospace; font-size: 11px; letter-spacing: 2px; border-bottom: 1px solid var(--border); }
+    .cmp-table td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.03); }
+    .cmp-table tr:hover td { background: rgba(37,99,235,0.03); }
+    .th-feat { color: var(--dim); text-align: left; }
+    .th-js   { color: var(--gold); text-align: center; }
+    .th-ts   { color: var(--sky);  text-align: center; }
+    .td-feat { color: var(--dim2); }
+    .td-js   { text-align: center; font-size: 16px; }
+    .td-ts   { text-align: center; font-size: 16px; }
+
+    /* ══ STEP LIST ══ */
+    .steps { display: flex; flex-direction: column; gap: 16px; }
+    .step  { display: flex; gap: 18px; }
+    .s-bubble { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,rgba(37,99,235,0.2),rgba(167,139,250,0.2)); border: 1px solid rgba(59,130,246,0.3); display: flex; align-items: center; justify-content: center; font-family: 'Fira Code', monospace; font-size: 12px; font-weight: 700; color: var(--sky); flex-shrink: 0; margin-top: 2px; }
+    .s-body strong { display: block; font-size: 15px; color: var(--white); margin-bottom: 4px; }
+    .s-body p { font-size: 13.5px; color: var(--dim2); line-height: 1.75; margin: 0; }
+    .s-body code { font-family: 'Fira Code', monospace; font-size: 11px; background: rgba(37,99,235,0.1); color: var(--sky); padding: 2px 6px; border-radius: 4px; }
+
+    /* ══ QUIZ ══ */
+    .quiz-wrap { background: var(--surf); border: 1px solid rgba(37,99,235,0.2); border-radius: 22px; padding: 30px; box-shadow: 0 0 60px rgba(37,99,235,0.07); }
+    .quiz-q    { font-size: 17px; font-weight: 700; color: var(--white); margin-bottom: 6px; line-height: 1.5; font-family: 'Fira Code', monospace; }
+    .quiz-qsub { font-size: 13px; color: var(--dim2); margin-bottom: 22px; }
+    .quiz-opts { display: flex; flex-direction: column; gap: 10px; }
+    .quiz-opt  { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 13px 16px; font-size: 14px; color: var(--dim2); cursor: pointer; transition: all 0.2s; font-family: 'Fira Code', monospace; }
+    .quiz-opt:hover { background: rgba(37,99,235,0.07); border-color: rgba(37,99,235,0.3); color: var(--white); }
+    .quiz-opt.correct { background: rgba(52,211,153,0.08); border-color: rgba(52,211,153,0.4); color: var(--green); }
+    .quiz-opt.wrong   { background: rgba(239,68,68,0.07); border-color: rgba(239,68,68,0.3); color: var(--red); }
+    .q-l { width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+    .quiz-fb { margin-top: 16px; padding: 14px 18px; border-radius: 12px; font-size: 14px; display: none; line-height: 1.75; }
+    .quiz-fb.show { display: block; }
+    .qf-c { background: rgba(52,211,153,0.08); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+    .qf-w { background: rgba(239,68,68,0.07); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+
+    /* ══ FOOTER ══ */
+    .ft-wrap { background: var(--surf); border: 1px solid rgba(37,99,235,0.15); border-radius: 24px; padding: 44px; text-align: center; position: relative; overflow: hidden; margin-top: 60px; }
+    .ft-wrap::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%,rgba(37,99,235,0.1),transparent 60%); }
+    .ft-main { font-family: 'Fira Code', monospace; font-size: 2rem; font-weight: 700; color: var(--white); margin-bottom: 8px; position: relative; }
+    .ft-main span { color: var(--sky); }
+    .ft-sub { color: var(--dim2); font-size: 14px; line-height: 1.8; position: relative; margin-bottom: 4px; }
+    .ft-sub a { color: var(--sky); text-decoration: none; font-weight: 600; }
+    .ft-btn { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg,var(--elec),var(--purple)); color: var(--white); padding: 13px 32px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; margin-top: 20px; transition: all 0.3s; position: relative; box-shadow: 0 0 30px rgba(37,99,235,0.3); }
+    .ft-btn:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 12px 40px rgba(37,99,235,0.4); }
+    .ft-cr { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--dim); position: relative; }
+    .ft-cr strong { color: var(--sky); }
+
+    @keyframes fadeD { from{opacity:0;transform:translateY(-18px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeU { from{opacity:0;transform:translateY(14px)}  to{opacity:1;transform:translateY(0)} }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: rgba(37,99,235,0.25); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- ── Atmosphere ── -->
+<div class="bp-grid"></div>
+<div class="scan-line"></div>
+<div class="corner corner-tl"></div>
+<div class="corner corner-tr"></div>
+<div class="corner corner-bl"></div>
+<div class="corner corner-br"></div>
+<div class="glow-1"></div>
+<div class="glow-2"></div>
+
+<div class="container">
+
+  <!-- ══ HERO ══ -->
+  <div class="hero">
+    <div class="hero-ring">
+      <div class="ring-outer"></div>
+      <div class="ring-mid"></div>
+      <div class="ring-inner">🔷</div>
+    </div>
+    <div class="hero-tag"><div class="dot-pulse"></div>ETHIOCODE · LESSON 19 · TYPESCRIPT</div>
+    <div class="hero-eyebrow">TYPE SAFETY · SUPERSET · NEXT LEVEL</div>
+    <h1 class="hero-title">
+      <span class="ht1">// JavaScript with superpowers</span>
+      <span class="ht2">TypeScript</span>
+      <span class="ht3">Type-Safe JavaScript · Compile-Time Errors · Better Code</span>
+    </h1>
+    <p class="hero-sub">
+      JavaScript ን ጠንካራ ሁን! Error ሳይሆን ቁጭ ብሎ ቀድሞ ያሳያሃል! 🔷<br>
+      <em style="font-size:13px;opacity:0.6;">TypeScript catches bugs BEFORE you run your code — like having a super-smart assistant reviewing every line!</em>
+    </p>
+    <div class="lang-compare">
+      <div class="lang-pill lp-js">JS</div>
+      <div class="lp-arrow">+</div>
+      <div class="lp-label">Types</div>
+      <div class="lp-arrow">=</div>
+      <div class="lang-pill lp-ts">TS 🔷</div>
+    </div>
+    <br>
+    <div class="creator-pill">
+      <div class="cp-av">A</div>
+      <div class="cp-txt">Created by <strong>@AppMinds_ET</strong></div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 1: ምንድን ነው ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">01</span><span class="sec-ico">🔷</span>
+      <div><span class="sec-ttl">TypeScript ምንድን ነው?<span class="sec-sub">// What & Why</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+
+    <div class="card cb">
+      <p><strong>TypeScript</strong> = JavaScript + <strong>Type System</strong>! Microsoft ሰራው። ቁጭ ብሎ JavaScript ን ሁሉ ያሰራዋል — ከ Run ቀድሞ Error ያሳያሃል!<br>
+      <em style="font-size:12.5px;color:#2a4060;">TypeScript is a superset of JavaScript — all JS is valid TS, but TS adds type safety that catches bugs at compile time, before running!</em></p>
+    </div>
+
+    <!-- JS Error Problem -->
+    <div class="error-vis">
+      <div class="ev-bar">
+        <div class="ev-dots"><span class="cd-r"></span><span class="cd-y"></span><span class="cd-g"></span></div>
+        <span class="ev-file">❌ JavaScript — Error Runtime ላይ ብቻ ያሳያል (ዘግይቶ!)</span>
+      </div>
+      <div class="ev-body">
+        <div class="line-ok"><span style="color:var(--dim);margin-right:16px;">1</span><span class="kw">function</span> <span class="fn">add</span>(a, b) { <span class="kw">return</span> a + b; }</div>
+        <div class="line-err"><span style="color:var(--dim);margin-right:16px;">2</span><span class="fn">add</span>(<span class="num">5</span>, <span class="squiggle"><span class="str">"hello"</span></span>);
+          <span class="err-msg">⚠️ Runtime: "5hello" — Number + String! JS ቀድሞ አላሳወቀም!</span>
+        </div>
+        <div class="line-ok"><span style="color:var(--dim);margin-right:16px;">3</span></div>
+      </div>
+    </div>
+
+    <div class="error-vis" style="margin-top:10px;">
+      <div class="ev-bar">
+        <div class="ev-dots"><span class="cd-r"></span><span class="cd-y"></span><span class="cd-g"></span></div>
+        <span class="ev-file" style="color:var(--green);">✅ TypeScript — Compile ሲሆን ቀድሞ ያሳያሃል!</span>
+      </div>
+      <div class="ev-body">
+        <div class="line-ok"><span style="color:var(--dim);margin-right:16px;">1</span><span class="kw">function</span> <span class="fn">add</span>(a: <span class="ty">number</span>, b: <span class="ty">number</span>): <span class="ty">number</span> {</div>
+        <div class="line-ok"><span style="color:var(--dim);margin-right:16px;">2</span>  <span class="kw">return</span> a + b; }</div>
+        <div class="line-err"><span style="color:var(--dim);margin-right:16px;">3</span><span class="fn">add</span>(<span class="num">5</span>, <span class="squiggle"><span class="str">"hello"</span></span>);
+          <span class="err-msg">🔴 TS2345: Argument 'string' not assignable to 'number' — ቀድሞ ቆመ! ✅</span>
+        </div>
+        <div class="line-ok"><span style="color:var(--dim);margin-right:16px;">4</span><span class="fn">add</span>(<span class="num">5</span>, <span class="num">10</span>); <span style="color:var(--dim);">// ✅ 15</span></div>
+      </div>
+    </div>
+
+    <!-- JS to TS transformation -->
+    <div class="transform-vis">
+      <div class="tv-panel tv-js">
+        <div class="tv-header">JavaScript (.js)</div>
+        <div class="tv-body">
+          <span style="color:var(--dim);">// ምን type ነው? ማን ያውቃል!</span><br>
+          <span style="color:#c084fc;">let</span> name = <span style="color:#6bcb77;">"Abel"</span>;<br>
+          <span style="color:#c084fc;">let</span> age = <span style="color:#fb923c;">25</span>;<br>
+          <span style="color:#c084fc;">function</span> <span style="color:#61dafb;">greet</span>(user) {<br>
+          &nbsp;&nbsp;<span style="color:#c084fc;">return</span> <span style="color:#6bcb77;">"Hi " </span>+ user.name;<br>
+          }<br>
+          <span style="color:#2a4060;">// user ምን fields አለው?</span><br>
+          <span style="color:#2a4060;">// ማን ያውቃል — run ሲሆን!</span>
+        </div>
+      </div>
+      <div class="tv-arrow">
+        <div class="tva-icon">⟶</div>
+        <div class="tva-txt">+types</div>
+      </div>
+      <div class="tv-panel tv-ts">
+        <div class="tv-header">TypeScript (.ts) 🔷</div>
+        <div class="tv-body">
+          <span style="color:var(--dim);">// ሁሉም clear ነው!</span><br>
+          <span style="color:#c084fc;">let</span> name: <span style="color:#60a5fa;">string</span> = <span style="color:#6bcb77;">"Abel"</span>;<br>
+          <span style="color:#c084fc;">let</span> age: <span style="color:#60a5fa;">number</span> = <span style="color:#fb923c;">25</span>;<br>
+          <span style="color:#fbbf24;">interface</span> <span style="color:#fbbf24;">User</span> {<br>
+          &nbsp;&nbsp;name: <span style="color:#60a5fa;">string</span>; age: <span style="color:#60a5fa;">number</span>;<br>
+          }<br>
+          <span style="color:#c084fc;">function</span> <span style="color:#61dafb;">greet</span>(user: <span style="color:#60a5fa;">User</span>): <span style="color:#60a5fa;">string</span> {<br>
+          &nbsp;&nbsp;<span style="color:#c084fc;">return</span> <span style="color:#6bcb77;">"Hi " </span>+ user.name; }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 2: Types ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">02</span><span class="sec-ico">🏷️</span>
+      <div><span class="sec-ttl">Basic Types — ዋና አይነቶች<span class="sec-sub">// Type System</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+
+    <div class="card cg">
+      <p>TypeScript ውስጥ ሁሉም variable <strong>type አለው</strong> — string, number, boolean, array... TypeScript ቀድሞ ያረጋግጣል!<br>
+      <em style="font-size:12.5px;color:#1a4a3a;">Every variable in TypeScript has a type. TypeScript verifies correct usage at compile time — before you ever run the code!</em></p>
+    </div>
+
+    <div class="types-grid">
+      <div class="type-card t-str">
+        <div class="tc-type">string</div>
+        <div class="tc-example">"Abel" | 'hello'</div>
+        <div class="tc-desc">ጽሑፍ / Text values</div>
+      </div>
+      <div class="type-card t-num">
+        <div class="tc-type">number</div>
+        <div class="tc-example">42 | 3.14 | -5</div>
+        <div class="tc-desc">ቁጥሮች ሁሉ / All numbers</div>
+      </div>
+      <div class="type-card t-bool">
+        <div class="tc-type">boolean</div>
+        <div class="tc-example">true | false</div>
+        <div class="tc-desc">እውነት/ሐሰት / True or false</div>
+      </div>
+      <div class="type-card t-arr">
+        <div class="tc-type">string[]</div>
+        <div class="tc-example">["a","b","c"]</div>
+        <div class="tc-desc">String array ዝርዝር</div>
+      </div>
+      <div class="type-card t-arr" style="background:rgba(251,146,60,0.06);border-color:rgba(251,146,60,0.2);">
+        <div class="tc-type" style="color:#fb923c;">number[]</div>
+        <div class="tc-example">[1, 2, 3]</div>
+        <div class="tc-desc">Number array ዝርዝር</div>
+      </div>
+      <div class="type-card t-obj">
+        <div class="tc-type">object</div>
+        <div class="tc-example">{name:"Abel"}</div>
+        <div class="tc-desc">ዕቃ / Key-value pairs</div>
+      </div>
+      <div class="type-card t-void">
+        <div class="tc-type">void</div>
+        <div class="tc-example">return; (nothing)</div>
+        <div class="tc-desc">ምንም አይመልስም / No return</div>
+      </div>
+      <div class="type-card t-any">
+        <div class="tc-type">any</div>
+        <div class="tc-example">ምንም ይሆናሉ</div>
+        <div class="tc-desc">⚠️ TypeScript ን ያጠፋዋል!</div>
+      </div>
+      <div class="type-card t-union">
+        <div class="tc-type">A | B</div>
+        <div class="tc-example">string | number</div>
+        <div class="tc-desc">Union — 2+ types</div>
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar">
+        <div class="code-dots"><span class="cd-r"></span><span class="cd-y"></span><span class="cd-g"></span></div>
+        <span class="code-lbl">types.ts — Basic Types Examples</span>
+      </div>
+      <pre><span class="cm">// ── Basic Types ──────────────────────────────────</span>
+<span class="kw">let</span> name:    <span class="ty">string</span>  = <span class="str">"Abel Tesfaye"</span>;
+<span class="kw">let</span> age:     <span class="ty">number</span>  = <span class="num">25</span>;
+<span class="kw">let</span> active:  <span class="ty">boolean</span> = <span class="kw">true</span>;
+<span class="kw">let</span> skills:  <span class="ty">string[]</span> = [<span class="str">"HTML"</span>, <span class="str">"CSS"</span>, <span class="str">"React"</span>];
+<span class="kw">let</span> scores:  <span class="ty">number[]</span> = [<span class="num">95</span>, <span class="num">87</span>, <span class="num">92</span>];
+
+<span class="cm">// ── Union Type — ሁለት አይነት ────────────────────────</span>
+<span class="kw">let</span> id: <span class="ty">string</span> | <span class="ty">number</span> = <span class="str">"abc123"</span>;
+id = <span class="num">42</span>;  <span class="cm">// ✅ number ደግሞ OK ነው</span>
+
+<span class="cm">// ── Function Types ──────────────────────────────</span>
+<span class="kw">function</span> <span class="fn">greet</span>(name: <span class="ty">string</span>): <span class="ty">string</span> {
+  <span class="kw">return</span> <span class="str">`ሰላም! ${name}`</span>;
+}
+
+<span class="kw">function</span> <span class="fn">add</span>(a: <span class="ty">number</span>, b: <span class="ty">number</span>): <span class="ty">number</span> {
+  <span class="kw">return</span> a + b;
+}
+
+<span class="kw">function</span> <span class="fn">logMsg</span>(msg: <span class="ty">string</span>): <span class="ty">void</span> {
+  console.<span class="fn">log</span>(msg); <span class="cm">// void = ምንም አይመልስም</span>
+}
+
+<span class="cm">// ── Optional Parameter ──────────────────────────</span>
+<span class="kw">function</span> <span class="fn">hello</span>(name: <span class="ty">string</span>, age?: <span class="ty">number</span>): <span class="ty">string</span> {
+  <span class="kw">return</span> age ? <span class="str">`${name}, ${age}`</span> : name;
+}
+<span class="fn">hello</span>(<span class="str">"Abel"</span>);     <span class="cm">// ✅ age ሳይኖር OK</span>
+<span class="fn">hello</span>(<span class="str">"Abel"</span>, <span class="num">25</span>); <span class="cm">// ✅ age ኖሮ OK</span></pre>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 3: Interface & Type ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">03</span><span class="sec-ico">📐</span>
+      <div><span class="sec-ttl">Interface & Type<span class="sec-sub">// Object Shape Definition</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+
+    <div class="card cgo">
+      <p><strong>Interface</strong> = Object ቅርጽ ይወስናል! User object <strong>name, email, age</strong> ያስፈልጋቸዋል? Interface ያረጋግጣል! Type = Interface ተመሳሳይ ነው + Union/Intersection ይሰራሉ!<br>
+      <em style="font-size:12.5px;color:#4a3a00;">Interface defines the shape of objects. TypeScript checks every object matches the interface — no missing fields, no wrong types!</em></p>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar">
+        <div class="code-dots"><span class="cd-r"></span><span class="cd-y"></span><span class="cd-g"></span></div>
+        <span class="code-lbl">interface.ts — Interface & Type ምሳሌ</span>
+      </div>
+      <pre><span class="cm">// ── Interface ──────────────────────────────────</span>
+<span class="kw">interface</span> <span class="iface">User</span> {
+  id:      <span class="ty">number</span>;
+  name:    <span class="ty">string</span>;
+  email:   <span class="ty">string</span>;
+  age?:    <span class="ty">number</span>;       <span class="cm">// ? = optional</span>
+  role:    <span class="str">'admin'</span> | <span class="str">'user'</span>; <span class="cm">// literal union</span>
+}
+
+<span class="cm">// ✅ ትክክል — fields ሁሉ አሉ</span>
+<span class="kw">const</span> user: <span class="iface">User</span> = {
+  id: <span class="num">1</span>, name: <span class="str">"Abel"</span>,
+  email: <span class="str">"abel@ethiocode.com"</span>,
+  role: <span class="str">"admin"</span>
+};
+
+<span class="cm">// ❌ Error — email ጠፍቷል!</span>
+<span class="cm">// const bad: User = { id:2, name:"Sara" };</span>
+
+<span class="cm">// ── Interface Extending ────────────────────────</span>
+<span class="kw">interface</span> <span class="iface">Admin</span> <span class="kw">extends</span> <span class="iface">User</span> {
+  permissions: <span class="ty">string[]</span>;  <span class="cm">// User + extra fields</span>
+}
+
+<span class="cm">// ── Type Alias ─────────────────────────────────</span>
+<span class="kw">type</span> <span class="iface">Point</span> = { x: <span class="ty">number</span>; y: <span class="ty">number</span> };
+<span class="kw">type</span> <span class="iface">Status</span> = <span class="str">'pending'</span> | <span class="str">'active'</span> | <span class="str">'done'</span>;
+
+<span class="kw">type</span> <span class="iface">ApiResponse</span>&lt;T&gt; = {  <span class="cm">// Generic!</span>
+  success: <span class="ty">boolean</span>;
+  data:    T;
+  error?:  <span class="ty">string</span>;
+};
+
+<span class="cm">// ── Function with Interface ─────────────────────</span>
+<span class="kw">function</span> <span class="fn">createUser</span>(data: <span class="iface">User</span>): <span class="iface">User</span> {
+  <span class="kw">return</span> { ...data };
+}
+
+<span class="cm">// React ውስጥ Props Interface:</span>
+<span class="kw">interface</span> <span class="iface">ButtonProps</span> {
+  label:    <span class="ty">string</span>;
+  onClick:  () => <span class="ty">void</span>;
+  disabled?: <span class="ty">boolean</span>;
+  variant?: <span class="str">'primary'</span> | <span class="str">'secondary'</span>;
+}</pre>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 4: TS in React ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">04</span><span class="sec-ico">⚛️</span>
+      <div><span class="sec-ttl">TypeScript + React<span class="sec-sub">// .tsx files</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+
+    <div class="card cp">
+      <p>React ን TypeScript ጋር ስትጠቀም <strong>.tsx</strong> files ይሆናሉ! Props interface ትሰራለህ — Components type-safe ይሆናሉ! useState, useRef ሁሉ typed ናቸው!<br>
+      <em style="font-size:12.5px;color:#3a2060;">Use .tsx for React+TypeScript. Define Props interfaces — TypeScript checks every prop passed to components!</em></p>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar">
+        <div class="code-dots"><span class="cd-r"></span><span class="cd-y"></span><span class="cd-g"></span></div>
+        <span class="code-lbl">Button.tsx — TypeScript React Component</span>
+      </div>
+      <pre><span class="kw">import</span> React, { useState } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="cm">// ── Props Interface ────────────────────────────</span>
+<span class="kw">interface</span> <span class="iface">CounterProps</span> {
+  initial:  <span class="ty">number</span>;
+  step?:    <span class="ty">number</span>;      <span class="cm">// optional, default 1</span>
+  label:    <span class="ty">string</span>;
+  onCount?: (count: <span class="ty">number</span>) => <span class="ty">void</span>;
+}
+
+<span class="cm">// ── Typed Component ────────────────────────────</span>
+<span class="kw">function</span> <span class="fn">Counter</span>({ initial, step = <span class="num">1</span>, label, onCount }: <span class="iface">CounterProps</span>) {
+
+  <span class="cm">// useState typing — number ብቻ!</span>
+  <span class="kw">const</span> [count, setCount] = useState&lt;<span class="ty">number</span>&gt;(initial);
+
+  <span class="kw">function</span> <span class="fn">increment</span>(): <span class="ty">void</span> {
+    <span class="kw">const</span> next = count + step;
+    <span class="fn">setCount</span>(next);
+    onCount?.(next); <span class="cm">// Optional chaining</span>
+  }
+
+  <span class="kw">return</span> (
+    <span class="tag">&lt;div&gt;</span>
+      <span class="tag">&lt;h3&gt;</span>{label}: {count}<span class="tag">&lt;/h3&gt;</span>
+      <span class="tag">&lt;button</span> <span class="prop">onClick</span>={increment}<span class="tag">&gt;</span>+{step}<span class="tag">&lt;/button&gt;</span>
+    <span class="tag">&lt;/div&gt;</span>
+  );
+}
+
+<span class="cm">// ── Usage ──────────────────────────────────────</span>
+<span class="tag">&lt;</span><span class="comp">Counter</span>
+  <span class="prop">initial</span>={<span class="num">0</span>}
+  <span class="prop">step</span>={<span class="num">5</span>}
+  <span class="prop">label</span>=<span class="str">"EthioCode Score"</span>
+  <span class="prop">onCount</span>={(n) => console.<span class="fn">log</span>(<span class="str">`Score: ${n}`</span>)}
+<span class="tag">/&gt;</span>
+
+<span class="cm">// ❌ Error — initial ሳይሰጥ:</span>
+<span class="cm">// &lt;Counter label="Test" /&gt;</span>
+<span class="cm">// TS: Property 'initial' is missing!</span></pre>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 5: LIVE PLAYGROUND ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">05</span><span class="sec-ico">🎮</span>
+      <div><span class="sec-ttl">Live TypeScript Playground!<span class="sec-sub">// Interactive</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+
+    <div class="card cb">
+      <p><strong>3 Interactive demos!</strong> Type Checker → value type ያረጋግጣሃል | Interface Builder → TS code ይሰራሃል | Error Finder → TypeScript error አግኝ! 🔷<br>
+      <em style="font-size:12.5px;color:#1a3060;">Try all three — see TypeScript in action! Check types, build interfaces, and find errors!</em></p>
+    </div>
+
+    <div class="playground">
+      <div class="pg-topbar">
+        <div class="pg-title">🔷 TypeScript Playground</div>
+        <div class="pg-status"><div class="pg-dot"></div>tsc v5.3 ready</div>
+      </div>
+      <div class="pg-tabs">
+        <div class="pg-tab on"  onclick="pgTab('checker',this)">🔍 Type Checker</div>
+        <div class="pg-tab"     onclick="pgTab('iface',this)">📐 Interface Builder</div>
+        <div class="pg-tab"     onclick="pgTab('errfind',this)">🐛 Error Finder</div>
+      </div>
+      <div class="pg-body">
+
+        <!-- TYPE CHECKER -->
+        <div class="pg-panel on" id="pg-checker">
+          <p style="font-size:13px;color:var(--dim2);margin-bottom:16px;line-height:1.7;">
+            Value ጻፍ → TypeScript ምን type እንደሆነ ያሳያሃል! Type ን ቀይር → TS ያረጋግጥሃል!<br>
+            <em style="font-size:12px;opacity:0.6;">Enter a value and see what TypeScript type it would be — and if your declared type matches!</em>
+          </p>
+          <div class="checker-grid" id="checkerRows"></div>
+          <button onclick="addCheckerRow()" style="margin-top:10px;padding:8px 16px;background:rgba(37,99,235,0.1);border:1px solid rgba(37,99,235,0.2);border-radius:8px;color:var(--sky);font-size:12px;font-weight:700;cursor:pointer;font-family:'Fira Code',monospace;width:100%;">+ Add Variable</button>
+        </div>
+
+        <!-- INTERFACE BUILDER -->
+        <div class="pg-panel" id="pg-iface">
+          <p style="font-size:13px;color:var(--dim2);margin-bottom:14px;line-height:1.7;">
+            Interface ስም ጻፍ → Fields ጨምር → TypeScript code ይሰራሃል!<br>
+            <em style="font-size:12px;opacity:0.6;">Build a TypeScript interface visually — add fields and see the generated TS code!</em>
+          </p>
+          <div style="margin-bottom:10px;display:flex;gap:8px;">
+            <input id="ifaceName" class="ib-inp" placeholder="Interface ስም (e.g. User)" style="flex:1;">
+            <button onclick="renderInterface()" style="padding:8px 16px;background:var(--gold);color:#000;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-family:'Fira Code',monospace;font-size:12px;white-space:nowrap;">▶ Generate</button>
+          </div>
+          <div class="iface-builder">
+            <div class="ib-header">Fields — Interface Properties</div>
+            <div class="ib-fields" id="ifaceFields"></div>
+            <button class="ib-add-btn" onclick="addIField()">+ Add Field</button>
+            <div class="ib-output" id="ifaceOutput"><span style="color:var(--dim);">← Interface ስም ጻፍ → Generate ጫን</span></div>
+          </div>
+        </div>
+
+        <!-- ERROR FINDER -->
+        <div class="pg-panel" id="pg-errfind">
+          <div class="error-game">
+            <div class="eg-desc">
+              ⬇️ ይህ TypeScript code ውስጥ <strong style="color:var(--red);">Error</strong> አለ! የቱ line ላይ ነው? ምርጥ!<br>
+              <em style="font-size:12px;opacity:0.6;">Find the TypeScript error in the code below — which line causes a type error?</em>
+            </div>
+            <div class="eg-code-area" id="errorGameCode"></div>
+            <div class="eg-options" id="errorGameOpts"></div>
+            <div class="eg-feedback" id="errorGameFb"></div>
+            <button onclick="nextErrorGame()" id="nextBtn" style="display:none;margin-top:12px;padding:8px 18px;background:var(--elec);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Fira Code',monospace;">Next Challenge →</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 6: JS vs TS ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">06</span><span class="sec-ico">⚖️</span>
+      <div><span class="sec-ttl">JS vs TypeScript<span class="sec-sub">// When to Use What?</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+
+    <div class="card cb">
+      <p style="margin-bottom:16px;"><strong>JavaScript vs TypeScript — ዋና ልዩነቶች:</strong></p>
+      <table class="cmp-table">
+        <tr><th class="th-feat">Feature</th><th class="th-js">JavaScript</th><th class="th-ts">TypeScript 🔷</th></tr>
+        <tr><td class="td-feat">Type checking</td><td class="td-js">❌ Runtime only</td><td class="td-ts">✅ Compile time</td></tr>
+        <tr><td class="td-feat">Error detection</td><td class="td-js">⚠️ ዘግይቶ / Late</td><td class="td-ts">✅ ቀድሞ / Early</td></tr>
+        <tr><td class="td-feat">Autocomplete</td><td class="td-js">🟡 Basic</td><td class="td-ts">✅ Excellent</td></tr>
+        <tr><td class="td-feat">Refactoring</td><td class="td-js">😓 Scary</td><td class="td-ts">✅ Safe & Easy</td></tr>
+        <tr><td class="td-feat">Learning curve</td><td class="td-js">✅ ቀላሉ / Easy</td><td class="td-ts">🟡 ትንሽ ያስቸግራል</td></tr>
+        <tr><td class="td-feat">Big projects</td><td class="td-js">😰 Messy</td><td class="td-ts">✅ Manageable</td></tr>
+        <tr><td class="td-feat">Browser support</td><td class="td-js">✅ Direct</td><td class="td-ts">✅ Compiles to JS</td></tr>
+        <tr><td class="td-feat">React / Node</td><td class="td-js">✅ Works</td><td class="td-ts">✅ Works + safer</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ TAKEAWAYS ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">07</span><span class="sec-ico">📌</span>
+      <div><span class="sec-ttl">ዋና ዋና ነጥቦች<span class="sec-sub">// Key Takeaways</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="s-bubble">1</div>
+        <div class="s-body">
+          <strong>🔷 TypeScript = JavaScript + Types</strong>
+          <p>ሁሉም JS code valid TS ነው! Type ጨምሮ ቀድሞ Error ያሳያሃል! Browser TS አያሰራም — <code>tsc</code> compile ያደርጋዋል JS ሆኖ!<br><em style="color:#2a4060;">TS compiles to JS. Browsers run JS. TS only exists at development time — it's your safety net!</em></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="s-bubble">2</div>
+        <div class="s-body">
+          <strong>🏷️ Basic Types — string, number, boolean, array</strong>
+          <p><code>let name: string = "Abel"</code> — colon (:) ከ variable ስም በኋላ type ይጻፋል!<br><em style="color:#2a4060;">Add types with colon notation. TypeScript infers types automatically most of the time!</em></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="s-bubble">3</div>
+        <div class="s-body">
+          <strong>📐 Interface — Object ቅርጽ ይወስናል</strong>
+          <p><code>interface User {'{'} name: string; age: number {'}'}</code> — Objects ትክክለኛ fields ናቸው ያረጋግጣል!<br><em style="color:#2a4060;">Interfaces define the expected shape of objects — missing or wrong fields = compile error!</em></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="s-bubble">4</div>
+        <div class="s-body">
+          <strong>⚛️ React + TS = .tsx files</strong>
+          <p>Props interface ስራ → Component type-safe ይሆናል! <code>useState&lt;number&gt;(0)</code> — generic type!<br><em style="color:#2a4060;">TypeScript makes React components self-documenting — you know exactly what props are expected!</em></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="s-bubble">5</div>
+        <div class="s-body">
+          <strong>🚀 TS ን መቼ ጀምር?</strong>
+          <p>ትናንሽ projects = JS OK! ቡድን ወይም ትልቅ project = TS ጀምር! <code>npx create-react-app my-app --template typescript</code><br><em style="color:#2a4060;">Start with TypeScript on team projects or anything larger than a weekend hobby app!</em></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ QUIZ ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">08</span><span class="sec-ico">🎯</span>
+      <div><span class="sec-ttl">Quiz<span class="sec-sub">// ምን ተማርን?</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+    <div class="quiz-wrap">
+      <div class="quiz-q">❓ TypeScript የሚሰራው ምን ጊዜ ነው? Errors ሲያሳይ?</div>
+      <div class="quiz-qsub">When does TypeScript catch errors — at what stage?</div>
+      <div class="quiz-opts" id="quiz">
+        <div class="quiz-opt" onclick="answer(this,false)">
+          <span class="q-l">A</span> Browser ውስጥ run ሲሆን — Runtime
+        </div>
+        <div class="quiz-opt" onclick="answer(this,false)">
+          <span class="q-l">B</span> Deploy ከሆነ በኋላ — Production
+        </div>
+        <div class="quiz-opt" onclick="answer(this,true)">
+          <span class="q-l">C</span> Compile ሲሆን — Code ሲጽፍ ✅
+        </div>
+        <div class="quiz-opt" onclick="answer(this,false)">
+          <span class="q-l">D</span> Test ሲሰራ — Test time
+        </div>
+      </div>
+      <div class="quiz-fb" id="feedback"></div>
+    </div>
+  </div>
+
+  <!-- ══ FOOTER ══ -->
+  <div class="ft-wrap">
+    <div class="ft-main">🔷 ክፍል 19 — <span>TypeScript!</span></div>
+    <p class="ft-sub"><strong>Excellent!</strong> TypeScript ተማርን — Code ን ጠንካራ አደረግን! 🎉</p>
+    <p class="ft-sub" style="margin-top:8px;">ቀጣይ: <strong style="color:var(--gold);">Next.js — React Framework! ⬛🚀</strong></p>
+    <p class="ft-sub" style="margin-top:8px;">🌐 <a href="https://ethiocodesoftselect.netlify.app/" target="_blank">ethiocodesoftselect.netlify.app</a></p>
+    <p class="ft-sub" style="margin-top:4px;"><a href="https://t.me/EthioCodeSoftSelect">✈ @EthioCodeSoftSelect</a></p>
+    <a class="ft-btn" href="https://t.me/EthioCodeSoftSelect">ቻናሉን ክፈቱ → Join 🚀</a>
+    <div class="ft-cr"><span>✍️ Created by</span><strong>@AppMinds_ET</strong></div>
+  </div>
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   TYPESCRIPT PLAYGROUND LOGIC
+═══════════════════════════════════════════════════ */
+
+// ── Tab switcher ──────────────────────────────────
+function pgTab(name, el) {
+  document.querySelectorAll('.pg-panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.pg-tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('pg-'+name).classList.add('on');
+  el.classList.add('on');
+  if (name==='errfind' && currentGame===0) loadGame(0);
+}
+
+// ── TYPE CHECKER ──────────────────────────────────
+const CHECKER_INIT = [
+  { varName:'name',   value:'"Abel Tesfaye"',   type:'string'  },
+  { varName:'age',    value:'25',               type:'number'  },
+  { varName:'active', value:'true',             type:'boolean' },
+];
+
+let checkerCount = CHECKER_INIT.length;
+
+function detectType(val) {
+  const v = val.trim();
+  if (!v) return null;
+  if (v==='true'||v==='false') return 'boolean';
+  if ((v.startsWith('"')&&v.endsWith('"'))||(v.startsWith("'")&&v.endsWith("'"))) return 'string';
+  if (!isNaN(Number(v))&&v!=='') return 'number';
+  if (v.startsWith('[')||v.startsWith('{')) return v.startsWith('[') ? 'array' : 'object';
+  if (v==='null') return 'null';
+  if (v==='undefined') return 'undefined';
+  return 'unknown';
+}
+
+function checkRow(i) {
+  const nameEl  = document.getElementById('chkName'+i);
+  const valEl   = document.getElementById('chkVal'+i);
+  const typeEl  = document.getElementById('chkType'+i);
+  const resEl   = document.getElementById('chkRes'+i);
+  if (!nameEl||!valEl||!typeEl||!resEl) return;
+  const detected = detectType(valEl.value);
+  const declared = typeEl.value;
+  const varName  = nameEl.value || 'variable';
+  if (!valEl.value.trim()) { resEl.className='chk-result res-neu'; resEl.innerHTML='← value ጻፍ'; return; }
+  if (!detected||detected==='unknown') { resEl.className='chk-result res-err'; resEl.innerHTML='❓ Unknown type'; return; }
+  const match = detected===declared || (declared==='any') || (declared==='number[]'&&detected==='array') || (declared==='string[]'&&detected==='array');
+  if (match) {
+    resEl.className='chk-result res-ok';
+    resEl.innerHTML=`✅ let <span style="color:#61dafb">${varName}</span>: <span style="color:#60a5fa">${declared}</span> — OK!`;
+  } else {
+    resEl.className='chk-result res-err';
+    resEl.innerHTML=`❌ TS2322: Type '<span style="color:#fb923c">${detected}</span>' not assignable to '<span style="color:#60a5fa">${declared}</span>'`;
+  }
+}
+
+function addCheckerRow(init) {
+  const i = checkerCount++;
+  const n = init ? init.varName : '';
+  const v = init ? init.value : '';
+  const t = init ? init.type : 'string';
+  const types = ['string','number','boolean','string[]','number[]','object','any'];
+  const row = document.createElement('div');
+  row.className = 'chk-row'; row.id = 'chkrow'+i;
+  row.innerHTML = `
+    <div class="chk-inp-wrap">
+      <div class="chk-type-label">VARIABLE NAME</div>
+      <input class="chk-inp" id="chkName${i}" value="${n}" placeholder="varName" oninput="checkRow(${i})">
+    </div>
+    <div class="chk-inp-wrap">
+      <div class="chk-type-label">VALUE</div>
+      <input class="chk-inp" id="chkVal${i}" value="${v}" placeholder='"hello" | 42 | true' oninput="checkRow(${i})">
+    </div>
+    <div class="chk-inp-wrap">
+      <div class="chk-type-label">DECLARED TYPE</div>
+      <select class="chk-inp" id="chkType${i}" onchange="checkRow(${i})" style="cursor:pointer;">
+        ${types.map(tp=>`<option value="${tp}" ${tp===t?'selected':''}>${tp}</option>`).join('')}
+      </select>
+    </div>
+    <div class="chk-result res-neu" id="chkRes${i}">← Value ጻፍ</div>`;
+  document.getElementById('checkerRows').appendChild(row);
+  if (init) setTimeout(()=>checkRow(i),50);
+}
+
+CHECKER_INIT.forEach(r => addCheckerRow(r));
+
+// ── INTERFACE BUILDER ─────────────────────────────
+let ifaceFields = [
+  { name:'name',  type:'string',  req:true },
+  { name:'email', type:'string',  req:true },
+  { name:'age',   type:'number',  req:false },
+];
+
+function renderIFields() {
+  const types2 = ['string','number','boolean','string[]','number[]','Date','any'];
+  document.getElementById('ifaceFields').innerHTML = ifaceFields.map((f,i)=>`
+    <div class="ib-row">
+      <input class="ib-inp" value="${f.name}" placeholder="fieldName" oninput="ifaceFields[${i}].name=this.value;renderInterface()">
+      <select class="ib-sel" onchange="ifaceFields[${i}].type=this.value;renderInterface()">
+        ${types2.map(t=>`<option value="${t}" ${t===f.type?'selected':''}>${t}</option>`).join('')}
+      </select>
+      <button class="ib-del" onclick="ifaceFields.splice(${i},1);renderIFields();renderInterface()">✕</button>
+    </div>`).join('');
+}
+
+function addIField() {
+  ifaceFields.push({ name:'field'+ifaceFields.length, type:'string', req:true });
+  renderIFields(); renderInterface();
+}
+
+function renderInterface() {
+  const name = document.getElementById('ifaceName').value.trim() || 'MyInterface';
+  const lines = ifaceFields.map(f=>`  ${f.name}${f.req?'':'?'}: <span style="color:#60a5fa">${f.type}</span>;`);
+  document.getElementById('ifaceOutput').innerHTML =
+    `<span style="color:#c084fc">interface</span> <span style="color:#fbbf24">${name}</span> {\n${lines.join('\n')}\n}\n\n` +
+    `<span style="color:#2a4060">// Usage:</span>\n` +
+    `<span style="color:#c084fc">const</span> obj: <span style="color:#fbbf24">${name}</span> = {\n` +
+    ifaceFields.map(f=>`  ${f.name}: <span style="color:#fb923c">/* ${f.type} */</span>,`).join('\n') +
+    `\n};`;
+}
+
+renderIFields(); renderInterface();
+
+// ── ERROR FINDER GAME ─────────────────────────────
+const GAMES = [
+  {
+    code: [
+      { line:'interface User { name: string; age: number; }', ok:true },
+      { line:'', ok:true },
+      { line:'const user: User = {', ok:true },
+      { line:'  name: "Abel",', ok:true },
+      { line:'  age: "twenty five",  // ← Error?', ok:false, err:'Type string not assignable to number!' },
+      { line:'};', ok:true },
+    ],
+    q: 'የቱ line ላይ TypeScript error አለ?',
+    options: ['Line 1 — interface', 'Line 4 — name: "Abel"', 'Line 5 — age: "twenty five"', 'ምንም error የለም'],
+    correct: 2,
+    explain: '✅ Line 5! age: number ነው — "twenty five" string ነው! TypeScript TS2322 error ያሳያሃል! age: 25 ሆኖ ይስተካከላል!',
+  },
+  {
+    code: [
+      { line:'function multiply(a: number, b: number): number {', ok:true },
+      { line:'  return a * b;', ok:true },
+      { line:'}', ok:true },
+      { line:'', ok:true },
+      { line:'let result: string = multiply(4, 5);  // ← Error?', ok:false, err:'Type number not assignable to string!' },
+      { line:'console.log(result);', ok:true },
+    ],
+    q: 'Error ያለው line የቱ ነው?',
+    options: ['Line 1 — function signature', 'Line 2 — return a * b', 'Line 5 — result: string', 'ምንም error የለም'],
+    correct: 2,
+    explain: '✅ Line 5! multiply() → number ይመልሳል። result: string ተብሎ ተቀምጧል — TS2322! let result: number ሆኖ ይስተካከላል!',
+  },
+  {
+    code: [
+      { line:'interface Product {', ok:true },
+      { line:'  id: number;', ok:true },
+      { line:'  name: string;', ok:true },
+      { line:'  price: number;', ok:true },
+      { line:'}', ok:true },
+      { line:'', ok:true },
+      { line:'const p: Product = { id: 1, name: "Laptop" };  // Error?', ok:false, err:"Property 'price' is missing!" },
+    ],
+    q: 'TypeScript ምን ይላል?',
+    options: ['id: number ስህተት ነው', "Property 'price' is missing!", 'name ጠፍቷል', 'ምንም error የለም'],
+    correct: 1,
+    explain: "✅ Property 'price' is missing! Interface ውስጥ price: number ግዴታ ነው (? አልተጻፈም)። price: 999 ጨምሩ!",
+  },
+];
+
+let currentGame = 0;
+let gameAnswered = false;
+
+function loadGame(idx) {
+  const g = GAMES[idx];
+  gameAnswered = false;
+  document.getElementById('nextBtn').style.display = 'none';
+
+  const codeHtml = g.code.map((l,i)=>`
+    <div style="display:flex;gap:12px;align-items:center;">
+      <span style="color:var(--dim);min-width:18px;font-size:11px;">${i+1}</span>
+      <span style="${!l.ok?'color:#fca5a5':''}">${l.line||'&nbsp;'}</span>
+    </div>`).join('');
+
+  document.getElementById('errorGameCode').innerHTML = codeHtml;
+  document.getElementById('errorGameFb').className = 'eg-feedback';
+  document.getElementById('errorGameFb').textContent = '';
+  document.getElementById('errorGameOpts').innerHTML = g.options.map((o,i)=>`
+    <div class="eg-opt" onclick="checkGame(${i})">
+      <span style="color:var(--elec);font-family:'Fira Code',monospace;font-size:11px;min-width:20px;">${i+1}.</span>
+      ${o}
+    </div>`).join('');
+}
+
+function checkGame(chosen) {
+  if (gameAnswered) return;
+  gameAnswered = true;
+  const g = GAMES[currentGame];
+  const opts = document.querySelectorAll('.eg-opt');
+  opts.forEach(o=>o.style.pointerEvents='none');
+  opts[chosen].classList.add(chosen===g.correct?'correct':'wrong');
+  if (chosen!==g.correct) opts[g.correct].classList.add('correct');
+  const fb = document.getElementById('errorGameFb');
+  fb.className = 'eg-feedback show '+(chosen===g.correct?'ok':'bad');
+  fb.textContent = g.explain;
+  if (currentGame < GAMES.length-1) document.getElementById('nextBtn').style.display='block';
+}
+
+function nextErrorGame() {
+  currentGame++;
+  if (currentGame < GAMES.length) loadGame(currentGame);
+}
+
+// ── MAIN QUIZ ─────────────────────────────────────
+let answered = false;
+function answer(el, correct) {
+  if (answered) return;
+  answered = true;
+  document.querySelectorAll('.quiz-opt').forEach(o=>o.style.pointerEvents='none');
+  const fb = document.getElementById('feedback');
+  if (correct) {
+    el.classList.add('correct');
+    fb.className = 'quiz-fb show qf-c';
+    fb.innerHTML = '✅ ትክክል ነው! TypeScript <strong>Compile time</strong> — Code ሲጽፍ ወይም <code>tsc</code> ሲሰራ ያሳያሃል! Browser TS አያሰራም — JS ሆኖ compile ይሆናል!<br><em style="opacity:0.7;font-size:12px;">This is TypeScript\'s superpower — find bugs BEFORE running, not after!</em>';
+  } else {
+    el.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt')[2].classList.add('correct');
+    fb.className = 'quiz-fb show qf-w';
+    fb.innerHTML = '❌ ትክክል አይደለም! TypeScript errors <strong>Compile time</strong> ያሳያሃል — Run ከሆነ ቀድሞ! ያ ነው ዋናው ጥቅሙ!<br><em style="opacity:0.7;font-size:12px;">Compile-time checking = bugs caught during development, not in production!</em>';
+  }
+}
+</script>
+</body>
+</html>

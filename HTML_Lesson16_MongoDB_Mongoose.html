@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML ትምህርት - ክፍል 16 | MongoDB & Mongoose</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Noto+Sans+Ethiopic:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #001a0d;
+      --card: #002614;
+      --border: #004020;
+      --accent: #00ed64;
+      --accent2: #00684a;
+      --accent3: #facc15;
+      --accent4: #60a5fa;
+      --accent5: #f472b6;
+      --text: #e2e8f0;
+      --text-dim: #94a3b8;
+      --code-bg: #000f07;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: 'Noto Sans Ethiopic', sans-serif; min-height: 100vh; }
+    body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at 10% 20%, rgba(0,237,100,0.07) 0%, transparent 50%), radial-gradient(ellipse at 90% 80%, rgba(96,165,250,0.05) 0%, transparent 50%); pointer-events: none; z-index: 0; }
+
+    .container { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; position: relative; z-index: 1; }
+
+    /* ── Header ── */
+    .header { text-align: center; margin-bottom: 50px; animation: fadeDown 0.8s ease both; }
+    .channel-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(0,237,100,0.08); border: 1px solid rgba(0,237,100,0.2); padding: 6px 16px; border-radius: 999px; font-size: 13px; color: var(--accent); margin-bottom: 20px; }
+    .lesson-number { font-size: 13px; color: var(--accent3); letter-spacing: 3px; font-family: 'Fira Code', monospace; margin-bottom: 12px; }
+    h1 { font-size: clamp(1.9rem, 5vw, 3rem); font-weight: 900; line-height: 1.15; background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent4) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 16px; }
+    .subtitle { color: var(--text-dim); font-size: 15px; line-height: 1.7; }
+    .divider { width: 60px; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent4)); margin: 24px auto; border-radius: 2px; }
+    .creator-bar { display: flex; align-items: center; justify-content: center; gap: 10px; background: rgba(0,237,100,0.05); border: 1px solid rgba(0,237,100,0.15); border-radius: 12px; padding: 12px 20px; margin: 20px 0 0; }
+    .creator-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent4)); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; color: #000; }
+    .creator-label { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; font-family: 'Fira Code', monospace; }
+    .creator-name { font-size: 15px; font-weight: 700; color: var(--accent); }
+
+    /* ── Section ── */
+    .section { margin-bottom: 40px; animation: fadeUp 0.6s ease both; }
+    .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .section-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .icon-green  { background: rgba(0,237,100,0.12); }
+    .icon-yellow { background: rgba(250,204,21,0.12); }
+    .icon-blue   { background: rgba(96,165,250,0.12); }
+    .icon-pink   { background: rgba(244,114,182,0.12); }
+    .icon-orange { background: rgba(251,146,60,0.12); }
+    .section-title { font-size: 1.2rem; font-weight: 700; color: #fff; }
+    .section-title span { font-size: 0.85rem; font-weight: 400; color: var(--text-dim); margin-left: 8px; font-family: 'Fira Code', monospace; }
+
+    /* ── Card ── */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 16px; position: relative; overflow: hidden; }
+    .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; opacity: 0.7; }
+    .card.green::before  { background: linear-gradient(90deg, var(--accent), transparent); }
+    .card.yellow::before { background: linear-gradient(90deg, var(--accent3), transparent); }
+    .card.blue::before   { background: linear-gradient(90deg, var(--accent4), transparent); }
+    .card.pink::before   { background: linear-gradient(90deg, var(--accent5), transparent); }
+    .card p { color: var(--text-dim); line-height: 1.9; font-size: 15px; }
+    .card p strong { color: var(--text); }
+
+    /* ── Analogy box ── */
+    .analogy { background: rgba(250,204,21,0.05); border: 1px solid rgba(250,204,21,0.2); border-radius: 14px; padding: 20px; margin: 16px 0; }
+    .analogy-title { font-size: 13px; font-weight: 700; color: var(--accent3); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+    .analogy-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-bottom: 8px; }
+    .analogy-item { background: rgba(255,255,255,0.04); border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+    .analogy-item .lbl { font-size: 10px; color: var(--text-dim); margin-bottom: 3px; font-family: 'Fira Code', monospace; }
+    .analogy-item .val { color: var(--text); font-weight: 600; }
+    .analogy-arrow { color: var(--accent3); font-size: 18px; text-align: center; }
+
+    /* ── SQL vs MongoDB ── */
+    .compare-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    .compare-table th { padding: 10px 14px; font-size: 12px; font-family: 'Fira Code', monospace; letter-spacing: 1px; }
+    .compare-table td { padding: 10px 14px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .th-sql   { background: rgba(96,165,250,0.1);  color: var(--accent4); border-radius: 6px 0 0 0; }
+    .th-mongo { background: rgba(0,237,100,0.1);   color: var(--accent);  border-radius: 0 6px 0 0; }
+    .td-sql   { color: var(--accent4); font-family: 'Fira Code', monospace; }
+    .td-mongo { color: var(--accent);  font-family: 'Fira Code', monospace; }
+    .td-desc  { color: var(--text-dim); font-size: 12px; }
+
+    /* ── Document visual ── */
+    .doc-visual { background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 16px 0; }
+    .doc-visual-title { font-size: 11px; color: var(--accent); font-family: 'Fira Code', monospace; margin-bottom: 12px; letter-spacing: 1px; }
+    .doc-field { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .field-key  { color: var(--accent4); font-family: 'Fira Code', monospace; font-size: 13px; min-width: 100px; }
+    .field-colon{ color: var(--text-dim); font-family: 'Fira Code', monospace; font-size: 13px; }
+    .field-val  { font-family: 'Fira Code', monospace; font-size: 13px; }
+    .fv-str  { color: #6bcb77; }
+    .fv-num  { color: #fb923c; }
+    .fv-bool { color: #c084fc; }
+    .fv-id   { color: var(--accent3); }
+    .fv-arr  { color: var(--accent5); }
+    .field-type { font-size: 10px; padding: 2px 7px; border-radius: 4px; margin-left: 8px; font-family: 'Fira Code', monospace; }
+    .ft-str  { background: rgba(107,203,119,0.12); color: #6bcb77; }
+    .ft-num  { background: rgba(251,146,60,0.12);  color: #fb923c; }
+        .ft-bool { background: rgba(192,132,252,0.12); color: #c084fc; }
+    .ft-arr  { background: rgba(244,114,182,0.12); color: var(--accent5); }
+    .ft-date { background: rgba(250,204,21,0.12);  color: var(--accent3); }
+
+    /* ── Code ── */
+    .code-wrap { background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 16px 0; }
+    .code-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border); }
+    .code-dots { display: flex; gap: 6px; }
+    .code-dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .code-label { font-family: 'Fira Code', monospace; font-size: 11px; color: var(--text-dim); }
+    pre { padding: 20px; font-family: 'Fira Code', monospace; font-size: 12.5px; line-height: 1.85; overflow-x: auto; color: #e2e8f0; }
+    .hl-kw      { color: #c084fc; }
+    .hl-str     { color: #6bcb77; }
+    .hl-num     { color: #fb923c; }
+    .hl-fn      { color: #61dafb; }
+    .hl-comment { color: #2d6040; font-style: italic; }
+    .hl-mg      { color: #00ed64; }
+    .hl-schema  { color: #facc15; }
+    .hl-prop    { color: #34d399; }
+    .hl-method  { color: #f472b6; }
+
+    /* ── Info callout ── */
+    .callout { border-radius: 12px; padding: 16px 20px; margin: 16px 0; display: flex; gap: 14px; align-items: flex-start; }
+    .callout p { font-size: 14px; line-height: 1.75; margin: 0; }
+    .callout-green  { background: rgba(0,237,100,0.05);  border: 1px solid rgba(0,237,100,0.15);  }
+    .callout-green p { color: var(--text); }
+    .callout-yellow { background: rgba(250,204,21,0.05); border: 1px solid rgba(250,204,21,0.15); }
+    .callout-yellow p { color: var(--text); }
+    .callout-blue   { background: rgba(96,165,250,0.05); border: 1px solid rgba(96,165,250,0.15); }
+    .callout-blue p { color: var(--text); }
+
+    /* ── CRUD operations table ── */
+    .crud-grid { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
+    .crud-row { display: grid; grid-template-columns: 80px 1fr 1fr; gap: 10px; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 12px 16px; }
+    .crud-method { font-family: 'Fira Code', monospace; font-size: 13px; font-weight: 700; }
+    .crud-code   { font-family: 'Fira Code', monospace; font-size: 12px; color: var(--accent); }
+    .crud-desc   { font-size: 12px; color: var(--text-dim); }
+
+    /* ── Live Mongo Simulator ── */
+    .mongo-sim { border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin: 16px 0; }
+    .mongo-topbar { background: rgba(0,237,100,0.06); padding: 12px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+    .mongo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .mongo-title { font-size: 13px; font-weight: 700; color: var(--accent); font-family: 'Fira Code', monospace; }
+
+    .mongo-tabs { display: flex; border-bottom: 1px solid var(--border); }
+    .m-tab { padding: 10px 18px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text-dim); border-bottom: 2px solid transparent; transition: all 0.2s; font-family: 'Fira Code', monospace; }
+    .m-tab.active, .m-tab:hover { color: var(--accent); border-bottom-color: var(--accent); background: rgba(0,237,100,0.03); }
+
+    .mongo-body { padding: 18px 20px; }
+    .mongo-panel { display: none; }
+    .mongo-panel.show { display: block; animation: fadeUp 0.3s ease; }
+
+    .query-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .q-inp { flex: 1; min-width: 160px; padding: 9px 14px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; outline: none; font-family: 'Fira Code', monospace; }
+    .q-inp:focus { border-color: var(--accent); }
+    .q-sel { padding: 9px 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 8px; color: var(--text-dim); font-size: 12px; outline: none; cursor: pointer; }
+    .q-btn { padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; border: none; transition: all 0.2s; font-family: 'Fira Code', monospace; }
+    .q-run { background: var(--accent); color: #000; }
+    .q-run:hover { opacity: 0.85; }
+
+    .result-box { background: var(--code-bg); border: 1px solid rgba(0,237,100,0.1); border-radius: 10px; padding: 14px 16px; font-family: 'Fira Code', monospace; font-size: 12px; line-height: 1.8; min-height: 60px; max-height: 240px; overflow-y: auto; }
+    .r-label { font-size: 10px; color: var(--text-dim); letter-spacing: 1px; margin-bottom: 8px; }
+    .doc-card { background: rgba(0,237,100,0.04); border: 1px solid rgba(0,237,100,0.1); border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; }
+    .doc-id   { color: var(--accent3); font-size: 11px; margin-bottom: 4px; }
+    .doc-body { color: var(--text); font-size: 12px; }
+    .doc-field-inline { display: flex; gap: 4px; }
+    .dfi-key { color: var(--accent4); }
+    .dfi-val { color: #6bcb77; }
+    .dfi-num { color: #fb923c; }
+
+    /* ── Step list ── */
+    .step-list { display: flex; flex-direction: column; gap: 14px; }
+    .step-item { display: flex; gap: 16px; align-items: flex-start; }
+    .step-num { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent4)); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; color: #000; margin-top: 2px; }
+    .step-content p { font-size: 14px; line-height: 1.75; color: var(--text-dim); margin: 0; }
+    .step-content strong { color: var(--text); display: block; margin-bottom: 3px; font-size: 15px; }
+
+    /* ── Quiz ── */
+    .quiz-card { background: linear-gradient(135deg, rgba(0,237,100,0.07), rgba(96,165,250,0.04)); border: 1px solid rgba(0,237,100,0.2); border-radius: 16px; padding: 24px; }
+    .quiz-q { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 16px; line-height: 1.5; }
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+    .quiz-opt { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 12px 16px; font-size: 14px; color: var(--text-dim); cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; }
+    .quiz-opt:hover { background: rgba(0,237,100,0.07); border-color: rgba(0,237,100,0.3); color: var(--text); }
+    .quiz-opt.correct { background: rgba(0,237,100,0.08); border-color: rgba(0,237,100,0.4); color: var(--accent); }
+    .quiz-opt.wrong   { background: rgba(239,68,68,0.07); border-color: rgba(239,68,68,0.3); color: #ef4444; }
+    .opt-letter { width: 24px; height: 24px; border-radius: 6px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; font-family: 'Fira Code', monospace; flex-shrink: 0; }
+    .quiz-feedback { margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 14px; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.correct { background: rgba(0,237,100,0.08); color: var(--accent); border: 1px solid rgba(0,237,100,0.2); }
+    .quiz-feedback.wrong   { background: rgba(239,68,68,0.07); color: #ef4444; border: 1px solid rgba(239,68,68,0.2); }
+
+    /* ── Footer ── */
+    .footer { margin-top: 50px; text-align: center; padding: 28px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; }
+    .footer p { color: var(--text-dim); font-size: 14px; line-height: 1.8; }
+    .footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .next-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; background: linear-gradient(135deg, var(--accent), var(--accent4)); color: #000; padding: 12px 28px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; transition: all 0.2s; }
+    .next-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+    .creator-footer { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .creator-footer span { font-size: 13px; color: var(--text-dim); }
+    .creator-footer strong { color: var(--accent); }
+
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-24px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(20px);  } to { opacity:1; transform:translateY(0); } }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ══ HEADER ══ -->
+  <div class="header">
+    <div class="channel-badge">✈ EthioCode SoftSelect</div>
+    <div class="lesson-number">LESSON 16 · MONGODB & MONGOOSE</div>
+    <h1>MongoDB & Mongoose 🍃<br>Database ትምህርት!</h1>
+    <div class="divider"></div>
+    <p class="subtitle">ውሂብ (Data) ን ቋሚ ቦታ ማስቀመጫ — Database! 🔥<br>
+    <em style="font-size:13px;color:#64748b;">Store your data permanently! MongoDB = NoSQL Database, Mongoose = ODM for Node.js!</em></p>
+    <div class="creator-bar">
+      <div class="creator-avatar">A</div>
+      <div>
+        <div class="creator-label">CREATED BY</div>
+        <div class="creator-name">@AppMinds_ET</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 1: Database ምንድን ነው? ══ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-green">🗄️</div>
+      <div><div class="section-title">Database ምንድን ነው? <span>// Why Do We Need It?</span></div></div>
+    </div>
+
+    <div class="card green">
+      <p>ክፍል 15 ውስጥ users ን <strong>array ውስጥ</strong> ሰቀልን — Server ሲቋረጥ ሁሉም ይጠፋሉ! <strong>Database</strong> = ውሂብ ቋሚ ቦታ ይቀመጣል — Server ቢዘጋ አይጠፋም!<br>
+      <em style="font-size:13px;color:#64748b;">In Lesson 15 we stored data in an array — it disappears on restart! Database = permanent, persistent storage!</em></p>
+    </div>
+
+    <!-- Real-world analogy -->
+    <div class="analogy">
+      <div class="analogy-title">💡 ምሳሌ ተጠቅሞ ለመረዳት — Real World Analogy</div>
+      <div class="analogy-row">
+        <div class="analogy-item">
+          <div class="lbl">Array (Memory)</div>
+          <div class="val">📝 ካርድ ወረቀት</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:4px;">አቋሙ ቢቀይር ይጠፋል / Lost when closed</div>
+        </div>
+        <div class="analogy-arrow">→</div>
+        <div class="analogy-item">
+          <div class="lbl">Database (Disk)</div>
+          <div class="val">🗄️ ፋይል ካቢኔ</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:4px;">ሁሌ ይቀራል / Persists forever</div>
+        </div>
+      </div>
+      <div class="analogy-row">
+        <div class="analogy-item">
+          <div class="lbl">Mongoose Schema</div>
+          <div class="val">📋 የፋይል format</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:4px;">ምን ያለው ፋይል? / What fields to store?</div>
+        </div>
+        <div class="analogy-arrow">→</div>
+        <div class="analogy-item">
+          <div class="lbl">MongoDB Document</div>
+          <div class="val">📄 አንድ ፋይል</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:4px;">አንድ user/product record / One record</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SQL vs MongoDB -->
+    <div class="card yellow">
+      <p style="margin-bottom:14px;"><strong>📊 SQL Database vs MongoDB — ልዩነቱ ምንድን ነው?</strong></p>
+      <table class="compare-table">
+        <tr><th class="th-sql">SQL (MySQL)</th><th class="th-mongo">MongoDB 🍃</th><th style="padding:10px;font-size:11px;color:var(--text-dim);">ምን ማለት ነው?</th></tr>
+        <tr><td class="td-sql">Table</td><td class="td-mongo">Collection</td><td class="td-desc">ውሂብ የሚቀመጥበት ቦታ</td></tr>
+        <tr><td class="td-sql">Row</td><td class="td-mongo">Document</td><td class="td-desc">አንድ record (user, product...)</td></tr>
+        <tr><td class="td-sql">Column</td><td class="td-mongo">Field</td><td class="td-desc">አንድ property (name, age...)</td></tr>
+        <tr><td class="td-sql">Schema strict</td><td class="td-mongo">Flexible schema</td><td class="td-desc">MongoDB documents ሊለያዩ ይችላሉ!</td></tr>
+        <tr><td class="td-sql">SQL language</td><td class="td-mongo">JSON-like queries</td><td class="td-desc">MongoDB JS ይመስላል!</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 2: MongoDB Document Structure ══ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-green">📄</div>
+      <div><div class="section-title">MongoDB Document <span>// JSON-like Structure</span></div></div>
+    </div>
+
+    <div class="card green">
+      <p>MongoDB ውሂብን <strong>JSON format</strong> ሆኖ ያስቀምጣል — JavaScript object ይመስላል! ሁሉም document የራሱ <strong>_id</strong> (unique ID) አለው!<br>
+      <em style="font-size:13px;color:#64748b;">MongoDB stores data as JSON-like documents — looks just like a JavaScript object! Auto-generated _id is unique!</em></p>
+    </div>
+
+    <!-- Document visual -->
+    <div class="doc-visual">
+      <div class="doc-visual-title">MONGODB DOCUMENT — users collection</div>
+      <div class="doc-field">
+        <span class="field-key">_id:</span>
+        <span class="field-colon"></span>
+        <span class="field-val fv-id">ObjectId("64a3f...")</span>
+        <span class="field-type ft-date">Auto ID</span>
+      </div>
+      <div class="doc-field">
+        <span class="field-key">name:</span>
+        <span class="field-colon"></span>
+        <span class="field-val fv-str">"Abel Tesfaye"</span>
+        <span class="field-type ft-str">String</span>
+      </div>
+      <div class="doc-field">
+        <span class="field-key">email:</span>
+        <span class="field-colon"></span>
+        <span class="field-val fv-str">"abel@ethiocode.com"</span>
+        <span class="field-type ft-str">String</span>
+      </div>
+      <div class="doc-field">
+        <span class="field-key">age:</span>
+        <span class="field-colon"></span>
+        <span class="field-val fv-num">25</span>
+        <span class="field-type ft-num">Number</span>
+      </div>
+      <div class="doc-field">
+        <span class="field-key">isActive:</span>
+        <span class="field-colon"></span>
+        <span class="field-val fv-bool">true</span>
+        <span class="field-type ft-bool">Boolean</span>
+      </div>
+      <div class="doc-field">
+        <span class="field-key">skills:</span>
+        <span class="field-colon"></span>
+        <span class="field-val fv-arr">["HTML", "CSS", "React"]</span>
+        <span class="field-type ft-arr">Array</span>
+      </div>
+      <div class="doc-field">
+        <span class="field-key">createdAt:</span>
+        <span class="field-colon"></span>
+        <span class="field-val" style="color:var(--accent3);">ISODate("2024-01-15")</span>
+        <span class="field-type ft-date">Date</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 3: Mongoose ══ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-yellow">🦮</div>
+      <div><div class="section-title">Mongoose ምንድን ነው? <span>// ODM for MongoDB</span></div></div>
+    </div>
+
+    <div class="card yellow">
+      <p><strong>Mongoose</strong> = MongoDB + Node.js ን ቀላሉን አቋራጭ! Schema ይሰራል፣ Validation ያደርጋል፣ CRUD operations ቀለል ያደርጋቸዋል!<br>
+      <em style="font-size:13px;color:#64748b;">Mongoose is an ODM (Object Document Mapper) — it adds structure, validation and easy methods to MongoDB!</em></p>
+      <div class="callout callout-green" style="margin-top:16px;">
+        <span style="font-size:22px;">💡</span>
+        <p><strong>ምሳሌ:</strong> MongoDB = ፋይል ካቢኔ | Mongoose = ፋይሉን የሚያስተዳድር ሠራተኛ — ፋይሉ format አለው፣ ቁጥጥር አለው!<br>
+        <em style="color:#64748b;font-size:12px;">MongoDB is the filing cabinet. Mongoose is the librarian who organizes, validates, and retrieves files for you!</em></p>
+      </div>
+    </div>
+
+    <!-- Connect + Schema code -->
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span class="code-label">Step 1 — Install & Connect</span>
+      </div>
+      <pre><span class="hl-comment">// Terminal ውስጥ:</span>
+<span class="hl-comment">// npm install mongoose</span>
+
+<span class="hl-kw">const</span> mongoose = <span class="hl-fn">require</span>(<span class="hl-str">'mongoose'</span>);
+
+<span class="hl-comment">// MongoDB Atlas (cloud) ወይም local ጋር ተያያዝ</span>
+mongoose.<span class="hl-fn">connect</span>(<span class="hl-str">'mongodb://localhost:27017/ethiocode'</span>)
+  .<span class="hl-fn">then</span>(() => console.<span class="hl-fn">log</span>(<span class="hl-str">'🍃 MongoDB Connected!'</span>))
+  .<span class="hl-fn">catch</span>(err => console.<span class="hl-fn">log</span>(<span class="hl-str">'Error:'</span>, err));
+
+<span class="hl-comment">// ethiocode = database ስም (ካሌ ቢሆን ራሱ ይፈጥረዋል)</span></pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span class="code-label">Step 2 — Schema & Model ስራ</span>
+      </div>
+      <pre><span class="hl-comment">// ── Schema — Document ቅርጽ ይወስናል ─────────────</span>
+<span class="hl-kw">const</span> <span class="hl-schema">userSchema</span> = <span class="hl-kw">new</span> mongoose.<span class="hl-fn">Schema</span>({
+
+  name: {
+    type:     String,
+    required: <span class="hl-kw">true</span>,    <span class="hl-comment">// ግዴታ — ስም ያስፈልጋል!</span>
+    trim:     <span class="hl-kw">true</span>,    <span class="hl-comment">// ፊት ኋላ space ያስወጣ</span>
+  },
+
+  email: {
+    type:   String,
+    required: <span class="hl-kw">true</span>,
+    unique: <span class="hl-kw">true</span>,     <span class="hl-comment">// አንድ email አንድ ጊዜ ብቻ!</span>
+    lowercase: <span class="hl-kw">true</span>, <span class="hl-comment">// ሁሌ lowercase ያደርጋል</span>
+  },
+
+  age: {
+    type: Number,
+    min:  <span class="hl-num">0</span>,         <span class="hl-comment">// 0 በታች አይፈቀድም</span>
+    max:  <span class="hl-num">120</span>,
+  },
+
+  role: {
+    type:    String,
+    enum:    [<span class="hl-str">'user'</span>, <span class="hl-str">'admin'</span>], <span class="hl-comment">// ሁለቱ ብቻ ይፈቀዳሉ!</span>
+    default: <span class="hl-str">'user'</span>,             <span class="hl-comment">// default = user</span>
+  },
+
+  skills: [String],           <span class="hl-comment">// String array</span>
+
+  createdAt: {
+    type:    Date,
+    default: Date.now,        <span class="hl-comment">// ራሱ ጊዜ ያስቀምጣል</span>
+  },
+});
+
+<span class="hl-comment">// ── Model — Schema ን ወደ usable class ───────────</span>
+<span class="hl-kw">const</span> <span class="hl-mg">User</span> = mongoose.<span class="hl-fn">model</span>(<span class="hl-str">'User'</span>, <span class="hl-schema">userSchema</span>);
+<span class="hl-comment">// 'User' → MongoDB ውስጥ 'users' collection ይሆናል</span>
+
+module.exports = <span class="hl-mg">User</span>;</pre>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 4: CRUD Operations ══ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-blue">⚡</div>
+      <div><div class="section-title">CRUD Operations <span>// Create Read Update Delete</span></div></div>
+    </div>
+
+    <div class="crud-grid">
+      <div class="crud-row">
+        <span class="crud-method" style="color:var(--accent4);">CREATE</span>
+        <span class="crud-code">User.create({ name, email })</span>
+        <span class="crud-desc">አዲስ document ጨምር / Add new record</span>
+      </div>
+      <div class="crud-row">
+        <span class="crud-method" style="color:var(--accent);">READ</span>
+        <span class="crud-code">User.find() / findById(id)</span>
+        <span class="crud-desc">ሁሉም ወይም አንዱን አንብብ / Read records</span>
+      </div>
+      <div class="crud-row">
+        <span class="crud-method" style="color:var(--accent3);">UPDATE</span>
+        <span class="crud-code">User.findByIdAndUpdate(id, data)</span>
+        <span class="crud-desc">document ቀይር / Modify record</span>
+      </div>
+      <div class="crud-row">
+        <span class="crud-method" style="color:#f87171;">DELETE</span>
+        <span class="crud-code">User.findByIdAndDelete(id)</span>
+        <span class="crud-desc">document አስወጣ / Remove record</span>
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span class="code-label">routes/users.js — Express + Mongoose ሙሉ CRUD</span>
+      </div>
+      <pre><span class="hl-kw">const</span> express = <span class="hl-fn">require</span>(<span class="hl-str">'express'</span>);
+<span class="hl-kw">const</span> router  = express.<span class="hl-fn">Router</span>();
+<span class="hl-kw">const</span> <span class="hl-mg">User</span>    = <span class="hl-fn">require</span>(<span class="hl-str">'../models/User'</span>);
+
+<span class="hl-comment">// ── GET /api/users — ሁሉም users ─────────────────</span>
+router.<span class="hl-fn">get</span>(<span class="hl-str">'/'</span>, <span class="hl-kw">async</span> (req, res) => {
+  <span class="hl-kw">try</span> {
+    <span class="hl-kw">const</span> users = <span class="hl-kw">await</span> <span class="hl-mg">User</span>.<span class="hl-method">find</span>().<span class="hl-fn">sort</span>({ createdAt: -<span class="hl-num">1</span> });
+    res.<span class="hl-fn">json</span>({ success: <span class="hl-kw">true</span>, count: users.length, data: users });
+  } <span class="hl-kw">catch</span> (err) {
+    res.<span class="hl-fn">status</span>(<span class="hl-num">500</span>).<span class="hl-fn">json</span>({ error: err.message });
+  }
+});
+
+<span class="hl-comment">// ── POST /api/users — አዲስ user ──────────────────</span>
+router.<span class="hl-fn">post</span>(<span class="hl-str">'/'</span>, <span class="hl-kw">async</span> (req, res) => {
+  <span class="hl-kw">try</span> {
+    <span class="hl-kw">const</span> user = <span class="hl-kw">await</span> <span class="hl-mg">User</span>.<span class="hl-method">create</span>(req.body);
+    <span class="hl-comment">// Mongoose Schema validation ራሱ ያረጋግጣል!</span>
+    res.<span class="hl-fn">status</span>(<span class="hl-num">201</span>).<span class="hl-fn">json</span>({ success: <span class="hl-kw">true</span>, data: user });
+  } <span class="hl-kw">catch</span> (err) {
+    res.<span class="hl-fn">status</span>(<span class="hl-num">400</span>).<span class="hl-fn">json</span>({ error: err.message });
+  }
+});
+
+<span class="hl-comment">// ── PUT /api/users/:id — user ቀይር ──────────────</span>
+router.<span class="hl-fn">put</span>(<span class="hl-str">'/:id'</span>, <span class="hl-kw">async</span> (req, res) => {
+  <span class="hl-kw">try</span> {
+    <span class="hl-kw">const</span> user = <span class="hl-kw">await</span> <span class="hl-mg">User</span>
+      .<span class="hl-method">findByIdAndUpdate</span>(req.params.id, req.body,
+        { new: <span class="hl-kw">true</span>, runValidators: <span class="hl-kw">true</span> });
+    <span class="hl-kw">if</span> (!user) <span class="hl-kw">return</span> res.<span class="hl-fn">status</span>(<span class="hl-num">404</span>).<span class="hl-fn">json</span>({ error: <span class="hl-str">'Not found'</span> });
+    res.<span class="hl-fn">json</span>({ success: <span class="hl-kw">true</span>, data: user });
+  } <span class="hl-kw">catch</span> (err) {
+    res.<span class="hl-fn">status</span>(<span class="hl-fn">400</span>).<span class="hl-fn">json</span>({ error: err.message });
+  }
+});
+
+<span class="hl-comment">// ── DELETE /api/users/:id ────────────────────────</span>
+router.<span class="hl-fn">delete</span>(<span class="hl-str">'/:id'</span>, <span class="hl-kw">async</span> (req, res) => {
+  <span class="hl-kw">try</span> {
+    <span class="hl-kw">await</span> <span class="hl-mg">User</span>.<span class="hl-method">findByIdAndDelete</span>(req.params.id);
+    res.<span class="hl-fn">json</span>({ success: <span class="hl-kw">true</span>, message: <span class="hl-str">'User deleted!'</span> });
+  } <span class="hl-kw">catch</span> (err) {
+    res.<span class="hl-fn">status</span>(<span class="hl-num">500</span>).<span class="hl-fn">json</span>({ error: err.message });
+  }
+});
+
+module.exports = router;</pre>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 5: LIVE SIMULATOR ══ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-green">🎮</div>
+      <div><div class="section-title">Live Demo — MongoDB Simulator! <span>// Try Queries</span></div></div>
+    </div>
+
+    <div class="card green">
+      <p><strong>MongoDB Collection simulator!</strong> Create, Read, Update, Delete — ሙሉ CRUD ሞክር! Real MongoDB ይመስላል! 🔥<br>
+      <em style="font-size:13px;color:#64748b;">Simulate MongoDB operations — add documents, query, update and delete — just like the real thing!</em></p>
+    </div>
+
+    <div class="mongo-sim">
+      <div class="mongo-topbar">
+        <div class="mongo-dot"></div>
+        <div class="mongo-title">db.users</div>
+        <div style="margin-left:auto;font-size:11px;color:var(--text-dim);font-family:'Fira Code',monospace;" id="docCount">3 documents</div>
+      </div>
+
+      <div class="mongo-tabs">
+        <div class="m-tab active" onclick="showTab('find',this)">find()</div>
+        <div class="m-tab" onclick="showTab('create',this)">create()</div>
+        <div class="m-tab" onclick="showTab('update',this)">update()</div>
+        <div class="m-tab" onclick="showTab('delete',this)">delete()</div>
+      </div>
+
+      <div class="mongo-body">
+
+        <!-- FIND -->
+        <div class="mongo-panel show" id="tab-find">
+          <div class="query-row">
+            <input class="q-inp" id="findQuery" placeholder='name: "Abel" — ወይም ባዶ ሁሉም' style="flex:2;">
+            <select class="q-sel" id="findField">
+              <option value="all">ሁሉም / All</option>
+              <option value="name">by name</option>
+              <option value="role">by role</option>
+            </select>
+            <button class="q-btn q-run" onclick="runFind()">▶ Run</button>
+          </div>
+          <div class="r-label">RESULT</div>
+          <div class="result-box" id="findResult"></div>
+        </div>
+
+        <!-- CREATE -->
+        <div class="mongo-panel" id="tab-create">
+          <div class="query-row">
+            <input class="q-inp" id="newName"  placeholder="ስም / name" style="flex:2;">
+            <input class="q-inp" id="newEmail" placeholder="email" style="flex:2;">
+            <select class="q-sel" id="newRole">
+              <option value="user">user</option>
+              <option value="admin">admin</option>
+            </select>
+            <button class="q-btn q-run" onclick="runCreate()">+ Create</button>
+          </div>
+          <div class="r-label">RESULT</div>
+          <div class="result-box" id="createResult">← ውሂብ ጻፍ...</div>
+        </div>
+
+        <!-- UPDATE -->
+        <div class="mongo-panel" id="tab-update">
+          <div class="query-row">
+            <select class="q-sel" id="updateId" style="flex:2;"></select>
+            <input class="q-inp" id="updateName" placeholder="አዲስ ስም / new name" style="flex:2;">
+            <select class="q-sel" id="updateRole">
+              <option value="user">user</option>
+              <option value="admin">admin</option>
+            </select>
+            <button class="q-btn q-run" onclick="runUpdate()">✏️ Update</button>
+          </div>
+          <div class="r-label">RESULT</div>
+          <div class="result-box" id="updateResult">← Document ምረጥ...</div>
+        </div>
+
+        <!-- DELETE -->
+        <div class="mongo-panel" id="tab-delete">
+          <div class="query-row">
+            <select class="q-sel" id="deleteId" style="flex:3;"></select>
+            <button class="q-btn" style="background:rgba(239,68,68,0.12);color:#f87171;border:1px solid rgba(239,68,68,0.3);" onclick="runDelete()">🗑️ Delete</button>
+          </div>
+          <div class="r-label">RESULT</div>
+          <div class="result-box" id="deleteResult">← Document ምረጥ...</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 6: Queries ══ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-pink">🔍</div>
+      <div><div class="section-title">Mongoose Queries <span>// Filter, Sort, Limit</span></div></div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span class="code-label">queries.js — ጥቅም ላይ የሚውሉ Queries</span>
+      </div>
+      <pre><span class="hl-comment">// ── ሁሉም users ─────────────────────────────────</span>
+<span class="hl-kw">await</span> <span class="hl-mg">User</span>.<span class="hl-method">find</span>();
+
+<span class="hl-comment">// ── filter — role = admin ───────────────────────</span>
+<span class="hl-kw">await</span> <span class="hl-mg">User</span>.<span class="hl-method">find</span>({ role: <span class="hl-str">'admin'</span> });
+
+<span class="hl-comment">// ── ከ 18 ዕድሜ በላይ ──────────────────────────────</span>
+<span class="hl-kw">await</span> <span class="hl-mg">User</span>.<span class="hl-method">find</span>({ age: { $gte: <span class="hl-num">18</span> } });
+<span class="hl-comment">// $gte = >= | $gt = > | $lt = < | $lte = <=</span>
+
+<span class="hl-comment">// ── ስም ፈልግ (search) ────────────────────────────</span>
+<span class="hl-kw">await</span> <span class="hl-mg">User</span>.<span class="hl-method">find</span>({
+  name: { $regex: <span class="hl-str">'Abel'</span>, $options: <span class="hl-str">'i'</span> }
+});
+
+<span class="hl-comment">// ── Sort + Limit + Select ───────────────────────</span>
+<span class="hl-kw">await</span> <span class="hl-mg">User</span>
+  .<span class="hl-method">find</span>({ role: <span class="hl-str">'user'</span> })
+  .<span class="hl-fn">sort</span>({ createdAt: -<span class="hl-num">1</span> })  <span class="hl-comment">// ቅርብ ቀን ፊት</span>
+  .<span class="hl-fn">limit</span>(<span class="hl-num">10</span>)               <span class="hl-comment">// 10 ብቻ</span>
+  .<span class="hl-fn">select</span>(<span class="hl-str">'name email'</span>);   <span class="hl-comment">// name + email ብቻ ስጥ</span>
+
+<span class="hl-comment">// ── Count ── ────────────────────────────────────</span>
+<span class="hl-kw">await</span> <span class="hl-mg">User</span>.<span class="hl-method">countDocuments</span>({ role: <span class="hl-str">'admin'</span> });
+
+<span class="hl-comment">// ── findOne — አንዱን ብቻ ─────────────────────────</span>
+<span class="hl-kw">await</span> <span class="hl-mg">User</span>.<span class="hl-method">findOne</span>({ email: <span class="hl-str">'abel@ethiocode.com'</span> });</pre>
+    </div>
+  </div>
+
+  <!-- ══ KEY TAKEAWAYS ══ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-green">📌</div>
+      <div><div class="section-title">ዋና ዋና ነጥቦች <span>// Key Takeaways</span></div></div>
+    </div>
+    <div class="step-list">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <strong>🗄️ Database = ቋሚ ማስቀመጫ</strong>
+          <p>Array ውስጥ ያለ ውሂብ Server ሲዘጋ ይጠፋል — Database ቋሚ ነው! MongoDB = NoSQL, JSON-like!<br><em style="color:#64748b;">Without a database, all data is lost on server restart. MongoDB persists it permanently.</em></p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <strong>🍃 MongoDB = Collection of Documents</strong>
+          <p>Table→Collection | Row→Document | Column→Field — JSON format ሆኖ ያስቀምጣል!<br><em style="color:#64748b;">MongoDB stores data as flexible JSON documents — no rigid table structure needed!</em></p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <strong>🦮 Mongoose Schema = ቅርጽ ይወስናል</strong>
+          <p>Schema = document ምን fields ይኖሩት፣ type ምን ይሁን፣ required ነው? validation ሁሉ!<br><em style="color:#64748b;">Schema defines the shape of documents and handles validation automatically.</em></p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <strong>⚡ CRUD — 4 ዋና Operations</strong>
+          <p>Create→User.create() | Read→User.find() | Update→findByIdAndUpdate() | Delete→findByIdAndDelete()<br><em style="color:#64748b;">Four operations cover everything — create, read, update, delete any data.</em></p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <strong>🔗 Full Stack = React + Express + MongoDB</strong>
+          <p>React (Frontend) → Express API → MongoDB (Database) — ሙሉ MERN Stack!<br><em style="color:#64748b;">MERN = MongoDB + Express + React + Node.js — the most popular full stack combo!</em></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ QUIZ ══ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-green">🎯</div>
+      <div><div class="section-title">Quiz <span>// ምን ተማርን?</span></div></div>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-q">❓ MongoDB ውስጥ አንድ "row" (record) ምን ይባላል?<br>
+      <span style="font-size:13px;font-weight:400;color:#94a3b8;">In MongoDB, what is a single record called (equivalent to a "row" in SQL)?</span></div>
+      <div class="quiz-options" id="quiz">
+        <div class="quiz-opt" onclick="answer(this,false)">
+          <span class="opt-letter">A</span> Table
+        </div>
+        <div class="quiz-opt" onclick="answer(this,false)">
+          <span class="opt-letter">B</span> Row
+        </div>
+        <div class="quiz-opt" onclick="answer(this,true)">
+          <span class="opt-letter">C</span> Document ✅
+        </div>
+        <div class="quiz-opt" onclick="answer(this,false)">
+          <span class="opt-letter">D</span> Schema
+        </div>
+      </div>
+      <div class="quiz-feedback" id="feedback"></div>
+    </div>
+  </div>
+
+  <!-- ══ FOOTER ══ -->
+  <div class="footer">
+    <p>🍃 <strong>ክፍል 16 ተጠናቀቀ!</strong> MongoDB & Mongoose ተማርን! 🎉</p>
+    <p style="margin-top:8px;font-size:13px;">ቀጣይ ትምህርት: <strong style="color:var(--accent)">Authentication — JWT & bcrypt! 🔐</strong></p>
+    <p style="margin-top:8px;font-size:13px;">🌐 ሁሉም ትምህርቶች: <a href="https://ethiocodesoftselect.netlify.app/" target="_blank">ethiocodesoftselect.netlify.app</a></p>
+    <p style="margin-top:12px;"><a href="https://t.me/EthioCodeSoftSelect">✈ @EthioCodeSoftSelect</a></p>
+    <a class="next-btn" href="https://t.me/EthioCodeSoftSelect">ቻናሉን ክፈቱ → Join</a>
+    <div class="creator-footer">
+      <span>✍️ የሰራው:</span>
+      <strong>@AppMinds_ET</strong>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  MONGODB SIMULATOR
+// ══════════════════════════════════════════════════
+let db = [
+  { _id: genId(), name: 'Abel Tesfaye',  email: 'abel@ethiocode.com',  role: 'admin',  age: 25 },
+  { _id: genId(), name: 'Sara Kebede',   email: 'sara@ethiocode.com',   role: 'user',   age: 22 },
+  { _id: genId(), name: 'Kebe Haile',    email: 'kebe@ethiocode.com',   role: 'user',   age: 28 },
+];
+
+function genId() {
+  return Math.random().toString(36).substr(2,10).toUpperCase();
+}
+
+function updateDocCount() {
+  document.getElementById('docCount').textContent = `${db.length} document${db.length!==1?'s':''}`;
+}
+
+function renderDoc(doc) {
+  return `<div class="doc-card">
+    <div class="doc-id">_id: "${doc._id}"</div>
+    <div class="doc-body">
+      <div class="doc-field-inline"><span class="dfi-key">name:</span> <span class="dfi-val">"${doc.name}"</span></div>
+      <div class="doc-field-inline"><span class="dfi-key">email:</span> <span class="dfi-val">"${doc.email}"</span></div>
+      <div class="doc-field-inline"><span class="dfi-key">role:</span> <span class="dfi-val">"${doc.role}"</span></div>
+      <div class="doc-field-inline"><span class="dfi-key">age:</span> <span class="dfi-num">${doc.age}</span></div>
+    </div>
+  </div>`;
+}
+
+function populateSelects() {
+  const opts = db.map(d => `<option value="${d._id}">${d.name} (${d.role})</option>`).join('');
+  document.getElementById('updateId').innerHTML = opts;
+  document.getElementById('deleteId').innerHTML = opts;
+}
+
+// ── Tabs ──
+function showTab(name, el) {
+  document.querySelectorAll('.mongo-panel').forEach(p => p.classList.remove('show'));
+  document.querySelectorAll('.m-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('show');
+  el.classList.add('active');
+}
+
+// ── FIND ──
+function runFind() {
+  const field  = document.getElementById('findField').value;
+  const query  = document.getElementById('findQuery').value.trim();
+  let results  = [...db];
+
+  if (field !== 'all' && query) {
+    results = db.filter(d =>
+      String(d[field]).toLowerCase().includes(query.toLowerCase())
+    );
+  }
+
+  const box = document.getElementById('findResult');
+  if (results.length === 0) {
+    box.innerHTML = `<span style="color:#f87171;">No documents found matching query.</span>`;
+  } else {
+    box.innerHTML = `<span style="color:var(--text-dim);font-size:11px;">// ${results.length} document(s) found</span><br>` +
+      results.map(renderDoc).join('');
+  }
+}
+
+// ── CREATE ──
+function runCreate() {
+  const name  = document.getElementById('newName').value.trim();
+  const email = document.getElementById('newEmail').value.trim();
+  const role  = document.getElementById('newRole').value;
+
+  if (!name || !email) {
+    document.getElementById('createResult').innerHTML =
+      `<span style="color:#f87171;">ValidationError: name and email are required!</span>`;
+    return;
+  }
+  if (db.find(d => d.email === email)) {
+    document.getElementById('createResult').innerHTML =
+      `<span style="color:#f87171;">E11000 duplicate key error: email "${email}" already exists!</span>`;
+    return;
+  }
+
+  const newDoc = { _id: genId(), name, email, role, age: 20 };
+  db.push(newDoc);
+  updateDocCount();
+  populateSelects();
+  document.getElementById('newName').value = '';
+  document.getElementById('newEmail').value = '';
+  document.getElementById('createResult').innerHTML =
+    `<span style="color:var(--accent);">// Document created successfully! 201</span><br>` + renderDoc(newDoc);
+}
+
+// ── UPDATE ──
+function runUpdate() {
+  const id      = document.getElementById('updateId').value;
+  const newName = document.getElementById('updateName').value.trim();
+  const newRole = document.getElementById('updateRole').value;
+  if (!newName) {
+    document.getElementById('updateResult').innerHTML =
+      `<span style="color:#f87171;">Error: new name is required!</span>`;
+    return;
+  }
+  db = db.map(d => d._id === id ? { ...d, name: newName, role: newRole } : d);
+  populateSelects();
+  const updated = db.find(d => d._id === id);
+  document.getElementById('updateResult').innerHTML =
+    `<span style="color:var(--accent3);">// Document updated! { new: true }</span><br>` + renderDoc(updated);
+}
+
+// ── DELETE ──
+function runDelete() {
+  const id = document.getElementById('deleteId').value;
+  const doc = db.find(d => d._id === id);
+  if (!doc) {
+    document.getElementById('deleteResult').innerHTML =
+      `<span style="color:#f87171;">Error: Document not found!</span>`;
+    return;
+  }
+  db = db.filter(d => d._id !== id);
+  updateDocCount();
+  populateSelects();
+  document.getElementById('deleteResult').innerHTML =
+    `<span style="color:#f87171;">// Document deleted successfully!</span><br>` +
+    `<span style="color:var(--text-dim);">{ acknowledged: true, deletedCount: 1 }</span>`;
+}
+
+// init
+runFind();
+populateSelects();
+
+// ── Quiz ──────────────────────────────────────────
+let answered = false;
+function answer(el, correct) {
+  if (answered) return;
+  answered = true;
+  document.querySelectorAll('.quiz-opt').forEach(o => o.style.pointerEvents = 'none');
+  const fb = document.getElementById('feedback');
+  if (correct) {
+    el.classList.add('correct');
+    fb.className = 'quiz-feedback show correct';
+    fb.innerHTML = '✅ ትክክል ነው! MongoDB ውስጥ: <strong>Table → Collection</strong> | <strong>Row → Document</strong> | <strong>Column → Field</strong>! Document = JSON-like object ሆኖ ይቀመጣል!<br><em style="opacity:0.7;font-size:12px;">Every document has a unique _id field auto-generated by MongoDB.</em>';
+  } else {
+    el.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt')[2].classList.add('correct');
+    fb.className = 'quiz-feedback show wrong';
+    fb.innerHTML = '❌ ትክክል አይደለም! MongoDB ውስጥ አንድ record = <strong>Document</strong>! (SQL ውስጥ Row, MongoDB ውስጥ Document ይባላል)<br><em style="opacity:0.7;font-size:12px;">SQL Row = MongoDB Document — they hold one record of data.</em>';
+  }
+}
+</script>
+</body>
+</html>

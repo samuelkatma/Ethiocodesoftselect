@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ክፍል 18 | MERN Stack Full Project 🚀</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600&family=Noto+Sans+Ethiopic:wght@300;400;700;900&family=Space+Grotesk:wght@400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #02040a;
+      --surf:    #060d1a;
+      --card:    #091424;
+      --border:  #0f2040;
+      --b2:      #1a3050;
+      --blue:    #3b82f6;
+      --cyan:    #06b6d4;
+      --green:   #10b981;
+      --gold:    #f59e0b;
+      --purple:  #8b5cf6;
+      --pink:    #ec4899;
+      --red:     #ef4444;
+      --text:    #e8f0fe;
+      --dim:     #60748a;
+      --dim2:    #94a3b8;
+      --code:    #030810;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Ethiopic', 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise texture overlay ── */
+    body::after {
+      content:''; position:fixed; inset:0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events:none; z-index:999; opacity:0.4;
+    }
+
+    /* ── Animated gradient mesh BG ── */
+    body::before {
+      content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+      background:
+        radial-gradient(ellipse 600px 400px at 10% 15%, rgba(59,130,246,0.07) 0%, transparent 70%),
+        radial-gradient(ellipse 500px 500px at 90% 85%, rgba(16,185,129,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 400px 300px at 50% 50%, rgba(139,92,246,0.04) 0%, transparent 70%);
+      animation: meshMove 20s ease-in-out infinite alternate;
+    }
+    @keyframes meshMove {
+      0%  { filter: hue-rotate(0deg); }
+      100%{ filter: hue-rotate(30deg); }
+    }
+
+    .container { max-width: 900px; margin:0 auto; padding:40px 20px 100px; position:relative; z-index:1; }
+
+    /* ══ HERO ══ */
+    .hero { text-align:center; padding:60px 0 50px; }
+
+    .hero-tag {
+      display: inline-flex; align-items:center; gap:8px;
+      background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(16,185,129,0.1));
+      border: 1px solid rgba(59,130,246,0.2);
+      padding: 6px 18px; border-radius:999px;
+      font-family: 'Fira Code', monospace;
+      font-size:11px; color:var(--cyan);
+      letter-spacing:2px; margin-bottom:24px;
+      animation: fadeDown 0.6s ease both;
+    }
+    .hero-tag .pulse { width:6px; height:6px; border-radius:50%; background:var(--green); animation:blink 1.5s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    .hero-eyebrow {
+      font-family:'Fira Code',monospace; font-size:11px;
+      color:var(--gold); letter-spacing:5px; margin-bottom:16px;
+      animation:fadeDown 0.6s 0.1s ease both;
+    }
+
+    .hero-title {
+      font-family:'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 9vw, 6rem);
+      line-height: 0.95; letter-spacing:2px;
+      margin-bottom:16px;
+      animation:fadeDown 0.7s 0.15s ease both;
+    }
+    .hero-title .t1 { display:block; color:var(--text); }
+    .hero-title .t2 {
+      display:block;
+      background: linear-gradient(90deg, var(--blue), var(--cyan), var(--green), var(--blue));
+      background-size:300%;
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      animation: shimmer 5s linear infinite;
+    }
+    .hero-title .t3 { display:block; color:var(--gold); font-size:0.7em; }
+    @keyframes shimmer { 0%{background-position:0%} 100%{background-position:300%} }
+
+    .hero-sub { color:var(--dim2); font-size:15px; line-height:1.8; max-width:580px; margin:0 auto 28px; animation:fadeDown 0.7s 0.25s ease both; }
+
+    .mern-pills {
+      display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:28px;
+      animation:fadeDown 0.7s 0.3s ease both;
+    }
+    .m-pill {
+      display:flex; align-items:center; gap:7px;
+      padding:8px 16px; border-radius:10px;
+      font-family:'Fira Code',monospace; font-size:12px; font-weight:600;
+    }
+    .pill-m { background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.25); color:var(--green); }
+    .pill-e { background:rgba(248,250,252,0.06); border:1px solid rgba(248,250,252,0.1);  color:#f8fafc; }
+    .pill-r { background:rgba(6,182,212,0.1);   border:1px solid rgba(6,182,212,0.25);   color:var(--cyan); }
+    .pill-n { background:rgba(59,130,246,0.1);  border:1px solid rgba(59,130,246,0.25);  color:var(--blue); }
+
+    .creator-row {
+      display:inline-flex; align-items:center; gap:10px;
+      background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08);
+      padding:8px 18px; border-radius:12px;
+      animation:fadeDown 0.7s 0.35s ease both;
+    }
+    .cr-av { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--blue),var(--green)); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; color:#000; }
+    .cr-txt { font-size:13px; color:var(--dim2); }
+    .cr-txt strong { color:var(--cyan); }
+
+    /* ══ SECTIONS ══ */
+    .sec { margin-bottom:52px; }
+    .sec-hdr { display:flex; align-items:center; gap:14px; margin-bottom:26px; }
+    .sec-n { font-family:'Fira Code',monospace; font-size:10px; color:var(--blue); letter-spacing:3px; opacity:0.5; }
+    .sec-ico { font-size:22px; }
+    .sec-ttl { font-family:'Space Grotesk',sans-serif; font-size:1.3rem; font-weight:700; color:#fff; }
+    .sec-sub { font-size:11px; color:var(--dim); font-family:'Fira Code',monospace; margin-left:6px; }
+    .sec-ln  { flex:1; height:1px; background:linear-gradient(90deg,var(--border),transparent); }
+
+    /* ══ CARDS ══ */
+    .card {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:20px; padding:26px; margin-bottom:14px;
+      position:relative; overflow:hidden;
+      transition:border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+    }
+    .card:hover { transform:translateY(-2px); }
+    .card p { color:var(--dim2); line-height:1.9; font-size:14.5px; }
+    .card p strong { color:var(--text); }
+    .card.blue-glow:hover   { border-color:rgba(59,130,246,0.3);  box-shadow:0 8px 40px rgba(59,130,246,0.08); }
+    .card.green-glow:hover  { border-color:rgba(16,185,129,0.3);  box-shadow:0 8px 40px rgba(16,185,129,0.08); }
+    .card.gold-glow:hover   { border-color:rgba(245,158,11,0.3);  box-shadow:0 8px 40px rgba(245,158,11,0.08); }
+    .card.purple-glow:hover { border-color:rgba(139,92,246,0.3);  box-shadow:0 8px 40px rgba(139,92,246,0.08); }
+    .stripe { position:absolute; top:0; left:0; right:0; height:2px; }
+    .s-blue   { background:linear-gradient(90deg,var(--blue),transparent); }
+    .s-green  { background:linear-gradient(90deg,var(--green),transparent); }
+    .s-gold   { background:linear-gradient(90deg,var(--gold),transparent); }
+    .s-purple { background:linear-gradient(90deg,var(--purple),transparent); }
+    .s-cyan   { background:linear-gradient(90deg,var(--cyan),transparent); }
+    .s-pink   { background:linear-gradient(90deg,var(--pink),transparent); }
+
+    /* ══ ARCHITECTURE DIAGRAM ══ */
+    .arch {
+      display:grid;
+      grid-template-columns:1fr 40px 1fr 40px 1fr;
+      gap:0; margin:20px 0; align-items:stretch;
+    }
+    .arch-col {
+      border-radius:14px; padding:18px 14px;
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .arch-col h4 { font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:700; margin-bottom:4px; }
+    .arch-col ul { list-style:none; display:flex; flex-direction:column; gap:5px; }
+    .arch-col ul li { font-size:11.5px; color:var(--dim2); display:flex; align-items:center; gap:6px; }
+    .arch-col ul li::before { content:'▸'; opacity:0.4; }
+    .ac-m { background:rgba(16,185,129,0.07); border:1px solid rgba(16,185,129,0.18); }
+    .ac-m h4 { color:var(--green); }
+    .ac-e { background:rgba(248,250,252,0.04); border:1px solid rgba(248,250,252,0.1); }
+    .ac-e h4 { color:#e2e8f0; }
+    .ac-r { background:rgba(6,182,212,0.07);  border:1px solid rgba(6,182,212,0.18); }
+    .ac-r h4 { color:var(--cyan); }
+    .ac-n { background:rgba(59,130,246,0.07); border:1px solid rgba(59,130,246,0.18); }
+    .ac-n h4 { color:var(--blue); }
+    .arch-arrow {
+      display:flex; align-items:center; justify-content:center;
+      font-size:20px; color:var(--dim); flex-direction:column; gap:4px;
+    }
+    .arch-arrow span { font-size:9px; color:var(--dim); font-family:'Fira Code',monospace; }
+
+    /* ══ FOLDER STRUCTURE ══ */
+    .folder-tree {
+      background:var(--code); border:1px solid var(--border);
+      border-radius:14px; padding:20px;
+      font-family:'Fira Code',monospace; font-size:12.5px;
+      line-height:2; margin:16px 0;
+    }
+    .ft-dir   { color:var(--blue); }
+    .ft-file  { color:var(--dim2); }
+    .ft-main  { color:var(--green); font-weight:600; }
+    .ft-key   { color:var(--gold); }
+    .ft-dim   { color:var(--dim); }
+
+    /* ══ CODE ══ */
+    .code-wrap { background:var(--code); border:1px solid var(--border); border-radius:16px; overflow:hidden; margin:16px 0; }
+    .code-bar { display:flex; align-items:center; justify-content:space-between; padding:10px 18px; background:rgba(255,255,255,0.02); border-bottom:1px solid var(--border); }
+    .code-dots { display:flex; gap:6px; }
+    .code-dots span { width:10px; height:10px; border-radius:50%; }
+    .cd-r { background:#ff5f57; } .cd-y { background:#febc2e; } .cd-g { background:#28c840; }
+    .code-lbl { font-family:'Fira Code',monospace; font-size:11px; color:var(--dim); }
+    pre { padding:22px 20px; font-family:'Fira Code',monospace; font-size:12.5px; line-height:1.9; overflow-x:auto; color:#e2e8f0; }
+    .kw   { color:#c084fc; } .str  { color:#6bcb77; } .num  { color:#fb923c; }
+    .fn   { color:#61dafb; } .cm   { color:#2a4560; font-style:italic; }
+    .pkg  { color:#06b6d4; } .prop { color:#34d399; }
+    .tag  { color:#ff6b6b; } .comp { color:#61dafb; }
+
+    /* ══ BUILD STEPS ══ */
+    .build-steps { display:flex; flex-direction:column; gap:0; margin:16px 0; }
+    .bs-row { display:flex; gap:0; }
+    .bs-left { display:flex; flex-direction:column; align-items:center; width:44px; flex-shrink:0; }
+    .bs-num {
+      width:32px; height:32px; border-radius:50%;
+      background:linear-gradient(135deg,var(--blue),var(--cyan));
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Fira Code',monospace; font-size:12px; font-weight:700; color:#000;
+      flex-shrink:0; z-index:1;
+    }
+    .bs-line { width:2px; flex:1; background:linear-gradient(180deg,rgba(59,130,246,0.3),transparent); min-height:16px; }
+    .bs-content {
+      flex:1; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05);
+      border-radius:12px; padding:14px 18px; margin-bottom:10px;
+    }
+    .bs-content h4 { font-size:14px; font-weight:700; color:var(--text); margin-bottom:4px; font-family:'Space Grotesk',sans-serif; }
+    .bs-content p  { font-size:13px; color:var(--dim2); line-height:1.7; margin:0; }
+    .bs-content code { font-family:'Fira Code',monospace; font-size:11px; background:rgba(59,130,246,0.1); color:var(--cyan); padding:2px 6px; border-radius:4px; }
+
+    /* ══ API ENDPOINTS TABLE ══ */
+    .endpoints { width:100%; border-collapse:collapse; margin:16px 0; }
+    .endpoints th { font-family:'Fira Code',monospace; font-size:11px; color:var(--dim); padding:10px 14px; border-bottom:1px solid var(--border); text-align:left; letter-spacing:1px; }
+    .endpoints td { padding:11px 14px; font-size:13px; border-bottom:1px solid rgba(255,255,255,0.03); }
+    .endpoints tr:hover td { background:rgba(59,130,246,0.03); }
+    .ep-method { font-family:'Fira Code',monospace; font-size:11px; font-weight:700; padding:3px 9px; border-radius:5px; }
+    .m-get    { background:rgba(16,185,129,0.12);  color:var(--green); }
+    .m-post   { background:rgba(59,130,246,0.12);  color:var(--blue); }
+    .m-put    { background:rgba(245,158,11,0.12);  color:var(--gold); }
+    .m-delete { background:rgba(239,68,68,0.12);   color:var(--red); }
+    .ep-path  { font-family:'Fira Code',monospace; color:var(--cyan); font-size:12.5px; }
+    .ep-desc  { color:var(--dim2); font-size:12px; }
+    .ep-auth  { font-size:10px; padding:2px 7px; border-radius:999px; font-family:'Fira Code',monospace; }
+    .auth-y { background:rgba(245,158,11,0.12); color:var(--gold); }
+    .auth-n { background:rgba(16,185,129,0.12);  color:var(--green); }
+
+    /* ══ LIVE PROJECT DEMO ══ */
+    .project-demo {
+      border:1px solid rgba(59,130,246,0.15);
+      border-radius:22px; overflow:hidden;
+      background:var(--surf);
+      box-shadow:0 0 80px rgba(59,130,246,0.06);
+    }
+    .pd-topbar {
+      background:linear-gradient(135deg,rgba(59,130,246,0.07),rgba(16,185,129,0.05));
+      padding:14px 22px; border-bottom:1px solid rgba(59,130,246,0.1);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .pd-title { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; color:var(--blue); display:flex; align-items:center; gap:8px; }
+    .pd-badges { display:flex; gap:6px; }
+    .pd-badge { font-family:'Fira Code',monospace; font-size:10px; padding:3px 8px; border-radius:5px; }
+    .pb-m { background:rgba(16,185,129,0.12); color:var(--green); }
+    .pb-e { background:rgba(248,250,252,0.08); color:#e2e8f0; }
+    .pb-r { background:rgba(6,182,212,0.12);  color:var(--cyan); }
+    .pb-n { background:rgba(59,130,246,0.12); color:var(--blue); }
+
+    .pd-nav {
+      display:flex; background:rgba(255,255,255,0.02); border-bottom:1px solid var(--border);
+      overflow-x:auto;
+    }
+    .pd-tab {
+      padding:11px 18px; font-size:12.5px; font-weight:700; cursor:pointer;
+      color:var(--dim); border-bottom:2px solid transparent; white-space:nowrap;
+      transition:all 0.2s; font-family:'Noto Sans Ethiopic',sans-serif; flex-shrink:0;
+    }
+    .pd-tab.on  { color:var(--blue); border-bottom-color:var(--blue); background:rgba(59,130,246,0.04); }
+    .pd-tab:hover:not(.on) { color:var(--text); background:rgba(255,255,255,0.02); }
+
+    .pd-body { padding:22px; }
+    .pd-panel { display:none; animation:fadeUp 0.3s ease; }
+    .pd-panel.on { display:block; }
+
+    /* Posts feed */
+    .post-controls { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+    .pc-inp { flex:1; min-width:160px; padding:10px 14px; background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:13px; outline:none; font-family:'Noto Sans Ethiopic',sans-serif; transition:border-color 0.2s; }
+    .pc-inp:focus { border-color:rgba(59,130,246,0.4); }
+    .pc-sel { padding:10px 10px; background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:10px; color:var(--dim2); font-size:12px; outline:none; cursor:pointer; }
+    .pc-btn { padding:10px 18px; border-radius:10px; border:none; font-size:13px; font-weight:700; cursor:pointer; transition:all 0.2s; font-family:'Noto Sans Ethiopic',sans-serif; }
+    .btn-blue  { background:linear-gradient(135deg,var(--blue),#1d4ed8); color:#fff; }
+    .btn-green { background:linear-gradient(135deg,var(--green),#059669); color:#fff; }
+    .btn-red   { background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.25); color:var(--red); }
+
+    .posts-list { display:flex; flex-direction:column; gap:10px; max-height:280px; overflow-y:auto; }
+    .post-card {
+      background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);
+      border-radius:12px; padding:14px 16px;
+      animation:slideIn 0.25s ease;
+    }
+    @keyframes slideIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+    .pc-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+    .pc-author { display:flex; align-items:center; gap:8px; }
+    .pc-av { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; }
+    .pc-name { font-size:13px; font-weight:700; color:var(--text); }
+    .pc-tag-badge { font-size:10px; padding:2px 8px; border-radius:999px; font-family:'Fira Code',monospace; }
+    .pc-del { background:transparent; border:none; color:var(--dim); cursor:pointer; font-size:16px; transition:color 0.2s; }
+    .pc-del:hover { color:var(--red); }
+    .pc-body { font-size:13.5px; color:var(--dim2); line-height:1.65; margin-bottom:8px; }
+    .pc-footer { display:flex; align-items:center; gap:14px; }
+    .pc-like { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--dim); cursor:pointer; transition:color 0.2s; background:none; border:none; }
+    .pc-like:hover { color:var(--pink); }
+    .pc-like.liked { color:var(--pink); }
+    .pc-time { font-size:11px; color:var(--dim); font-family:'Fira Code',monospace; margin-left:auto; }
+    .empty-state { text-align:center; padding:30px; color:var(--dim); font-size:13px; }
+
+    /* Users tab */
+    .users-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
+    .user-card { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:16px; text-align:center; }
+    .uc-av { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; margin:0 auto 10px; }
+    .uc-name { font-size:13px; font-weight:700; color:var(--text); margin-bottom:2px; }
+    .uc-email { font-size:11px; color:var(--dim); margin-bottom:6px; }
+    .uc-role { font-size:10px; padding:2px 8px; border-radius:999px; font-family:'Fira Code',monospace; display:inline-block; }
+    .role-a { background:rgba(245,158,11,0.12); color:var(--gold); }
+    .role-u { background:rgba(59,130,246,0.12);  color:var(--blue); }
+
+    /* Stats tab */
+    .stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .stat-card { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:18px; }
+    .stat-val  { font-family:'Bebas Neue',sans-serif; font-size:2.5rem; line-height:1; margin-bottom:4px; }
+    .stat-lbl  { font-size:12px; color:var(--dim2); }
+    .stat-sub  { font-size:11px; color:var(--dim); margin-top:4px; font-family:'Fira Code',monospace; }
+
+    /* API Log */
+    .api-log { background:var(--code); border-radius:10px; padding:14px; font-family:'Fira Code',monospace; font-size:11.5px; line-height:1.8; max-height:200px; overflow-y:auto; }
+    .log-get    { color:var(--green); }
+    .log-post   { color:var(--blue); }
+    .log-delete { color:var(--red); }
+    .log-dim    { color:var(--dim); }
+    .log-gold   { color:var(--gold); }
+
+    /* ══ DEPLOYMENT STEPS ══ */
+    .deploy-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin:16px 0; }
+    .deploy-card { background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:14px; padding:18px; transition:all 0.3s; cursor:default; }
+    .deploy-card:hover { background:rgba(59,130,246,0.05); border-color:rgba(59,130,246,0.2); transform:translateY(-3px); }
+    .dc-num  { font-family:'Fira Code',monospace; font-size:10px; color:var(--dim); margin-bottom:8px; letter-spacing:2px; }
+    .dc-icon { font-size:26px; margin-bottom:8px; }
+    .dc-title{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; color:var(--text); margin-bottom:4px; }
+    .dc-sub  { font-size:12px; color:var(--dim2); line-height:1.5; }
+    .dc-cmd  { font-family:'Fira Code',monospace; font-size:11px; color:var(--cyan); background:rgba(6,182,212,0.08); padding:4px 8px; border-radius:5px; margin-top:8px; display:inline-block; }
+
+    /* ══ KEY TAKEAWAYS ══ */
+    .takeaways { display:flex; flex-direction:column; gap:14px; }
+    .ta-row { display:flex; gap:16px; }
+    .ta-dot { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Fira Code',monospace; font-size:12px; font-weight:700; flex-shrink:0; margin-top:2px; }
+    .ta-body strong { display:block; font-size:15px; color:var(--text); margin-bottom:4px; font-family:'Space Grotesk',sans-serif; }
+    .ta-body p { font-size:13.5px; color:var(--dim2); line-height:1.75; margin:0; }
+
+    /* ══ QUIZ ══ */
+    .quiz-wrap {
+      background:var(--surf); border:1px solid rgba(59,130,246,0.15);
+      border-radius:22px; padding:30px;
+      box-shadow:0 0 60px rgba(59,130,246,0.06);
+    }
+    .quiz-q    { font-size:17px; font-weight:700; color:#fff; margin-bottom:6px; line-height:1.5; font-family:'Space Grotesk',sans-serif; }
+    .quiz-qsub { font-size:13px; color:var(--dim2); margin-bottom:22px; }
+    .quiz-opts { display:flex; flex-direction:column; gap:10px; }
+    .quiz-opt  { display:flex; align-items:center; gap:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:13px 16px; font-size:14px; color:var(--dim2); cursor:pointer; transition:all 0.2s; }
+    .quiz-opt:hover { background:rgba(59,130,246,0.06); border-color:rgba(59,130,246,0.25); color:var(--text); }
+    .quiz-opt.correct { background:rgba(16,185,129,0.08); border-color:rgba(16,185,129,0.4); color:var(--green); }
+    .quiz-opt.wrong   { background:rgba(239,68,68,0.07);  border-color:rgba(239,68,68,0.3);  color:var(--red); }
+    .q-l { width:26px; height:26px; border-radius:7px; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; font-family:'Fira Code',monospace; flex-shrink:0; }
+    .quiz-fb { margin-top:16px; padding:14px 18px; border-radius:12px; font-size:14px; display:none; line-height:1.75; }
+    .quiz-fb.show { display:block; }
+    .qf-c { background:rgba(16,185,129,0.08); color:var(--green); border:1px solid rgba(16,185,129,0.2); }
+    .qf-w { background:rgba(239,68,68,0.07);  color:var(--red);   border:1px solid rgba(239,68,68,0.2); }
+
+    /* ══ FOOTER ══ */
+    .ft-card {
+      background:var(--surf); border:1px solid rgba(59,130,246,0.12);
+      border-radius:24px; padding:40px; text-align:center;
+      position:relative; overflow:hidden; margin-top:60px;
+    }
+    .ft-card::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 0%, rgba(59,130,246,0.08),transparent 60%); }
+    .ft-ttl  { font-family:'Bebas Neue',sans-serif; font-size:2.2rem; color:var(--text); margin-bottom:8px; position:relative; letter-spacing:2px; }
+    .ft-sub  { color:var(--dim2); font-size:14px; line-height:1.8; position:relative; margin-bottom:4px; }
+    .ft-sub a { color:var(--cyan); text-decoration:none; font-weight:600; }
+    .ft-btn {
+      display:inline-flex; align-items:center; gap:8px;
+      background:linear-gradient(135deg,var(--blue),var(--cyan));
+      color:#000; padding:13px 32px; border-radius:999px;
+      font-size:14px; font-weight:700; text-decoration:none; margin-top:20px;
+      transition:all 0.2s; position:relative;
+    }
+    .ft-btn:hover { opacity:0.9; transform:translateY(-2px); box-shadow:0 10px 30px rgba(59,130,246,0.3); }
+    .ft-cr { margin-top:20px; padding-top:20px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:center; gap:8px; font-size:13px; color:var(--dim); position:relative; }
+    .ft-cr strong { color:var(--cyan); }
+
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(16px)}  to{opacity:1;transform:translateY(0)} }
+
+    ::-webkit-scrollbar { width:4px; height:4px; }
+    ::-webkit-scrollbar-thumb { background:rgba(59,130,246,0.2); border-radius:2px; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ══ HERO ══ -->
+  <div class="hero">
+    <div class="hero-tag"><div class="pulse"></div>ETHIOCODE SOFTSELECT · LESSON 18</div>
+    <div class="hero-eyebrow">FINAL PROJECT · FULL STACK</div>
+    <h1 class="hero-title">
+      <span class="t1">MERN STACK</span>
+      <span class="t2">FULL PROJECT</span>
+      <span class="t3">MongoDB · Express · React · Node</span>
+    </h1>
+    <p class="hero-sub">
+      ያለፉ 17 ትምህርቶች ሁሉ አንድ ሆነው! ሙሉ Blog App ከዜሮ! 🔥<br>
+      <em style="font-size:13px;opacity:0.65;">All 17 lessons combined — build a complete full-stack Blog App from scratch!</em>
+    </p>
+    <div class="mern-pills">
+      <div class="m-pill pill-m">🍃 MongoDB</div>
+      <div class="m-pill pill-e">⚡ Express</div>
+      <div class="m-pill pill-r">⚛️ React</div>
+      <div class="m-pill pill-n">🟢 Node.js</div>
+    </div>
+    <div class="creator-row">
+      <div class="cr-av">A</div>
+      <div class="cr-txt">Created by <strong>@AppMinds_ET</strong></div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 1: MERN ምንድን ነው? ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">01</span><span class="sec-ico">🏗️</span>
+      <div><span class="sec-ttl">MERN Stack ምንድን ነው?<span class="sec-sub">// The 4 Technologies</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+
+    <div class="card blue-glow"><div class="stripe s-blue"></div>
+      <p><strong>MERN</strong> = 4 technologies አንድ ላይ — ሙሉ Web App ለመስራት የሚያስፈልጉ ሁሉም! Frontend + Backend + Database ሁሉ JavaScript ብቻ!<br>
+      <em style="font-size:12.5px;color:#3d5f80;">MERN = Full stack with ONE language (JavaScript) — same code structure frontend and backend!</em></p>
+    </div>
+
+    <!-- Architecture diagram -->
+    <div class="card gold-glow"><div class="stripe s-gold"></div>
+      <p style="margin-bottom:16px;"><strong>🏗️ MERN Architecture — ሙሉ ምስል:</strong></p>
+      <div class="arch">
+        <div class="arch-col ac-r">
+          <h4>⚛️ React (Frontend)</h4>
+          <ul>
+            <li>Browser ውስጥ ይሰራል</li>
+            <li>User UI ያሳያል</li>
+            <li>API calls ይልካል</li>
+            <li>State ያስተዳድራል</li>
+            <li>Port: 3000</li>
+          </ul>
+        </div>
+        <div class="arch-arrow">
+          <div style="font-size:24px;">⟷</div>
+          <span>HTTP</span>
+          <span>JSON</span>
+        </div>
+        <div class="arch-col ac-e">
+          <h4>⚡ Express + Node (Backend)</h4>
+          <ul>
+            <li>Server ላይ ይሰራል</li>
+            <li>REST API ያዘጋጃል</li>
+            <li>Auth (JWT) ይሰራል</li>
+            <li>Business logic</li>
+            <li>Port: 5000</li>
+          </ul>
+        </div>
+        <div class="arch-arrow">
+          <div style="font-size:24px;">⟷</div>
+          <span>Mongoose</span>
+          <span>Query</span>
+        </div>
+        <div class="arch-col ac-m">
+          <h4>🍃 MongoDB (Database)</h4>
+          <ul>
+            <li>ውሂብ ቋሚ ያስቀምጣል</li>
+            <li>Documents (JSON)</li>
+            <li>Collections</li>
+            <li>Atlas (Cloud)</li>
+            <li>Port: 27017</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 2: PROJECT — Blog App ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">02</span><span class="sec-ico">📰</span>
+      <div><span class="sec-ttl">Project — Blog App<span class="sec-sub">// What We're Building</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+
+    <div class="card green-glow"><div class="stripe s-green"></div>
+      <p><strong>Blog App</strong> — Users register/login, posts ይፈጥራሉ፣ ያነባሉ፣ ይሰርዛሉ! ሁሉም MERN technologies አንድ ላይ!<br>
+      <em style="font-size:12.5px;color:#1a5040;">A full blog platform — users sign up, log in, create posts, read others' posts, and delete their own.</em></p>
+
+      <!-- Features grid -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:16px;">
+        <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.15);border-radius:10px;padding:12px;">
+          <div style="font-size:18px;margin-bottom:4px;">🔐</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;">Auth System</div>
+          <div style="font-size:11px;color:var(--dim2);">Register, Login, JWT, Protected routes</div>
+        </div>
+        <div style="background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.15);border-radius:10px;padding:12px;">
+          <div style="font-size:18px;margin-bottom:4px;">📝</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;">CRUD Posts</div>
+          <div style="font-size:11px;color:var(--dim2);">Create, Read, Update, Delete posts</div>
+        </div>
+        <div style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.15);border-radius:10px;padding:12px;">
+          <div style="font-size:18px;margin-bottom:4px;">👤</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;">User Profiles</div>
+          <div style="font-size:11px;color:var(--dim2);">Profile page, own posts</div>
+        </div>
+        <div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.15);border-radius:10px;padding:12px;">
+          <div style="font-size:18px;margin-bottom:4px;">❤️</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;">Likes</div>
+          <div style="font-size:11px;color:var(--dim2);">Posts ማወደድ / Like system</div>
+        </div>
+        <div style="background:rgba(6,182,212,0.06);border:1px solid rgba(6,182,212,0.15);border-radius:10px;padding:12px;">
+          <div style="font-size:18px;margin-bottom:4px;">🔍</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;">Search & Filter</div>
+          <div style="font-size:11px;color:var(--dim2);">Posts search by tag or keyword</div>
+        </div>
+        <div style="background:rgba(236,72,153,0.06);border:1px solid rgba(236,72,153,0.15);border-radius:10px;padding:12px;">
+          <div style="font-size:18px;margin-bottom:4px;">📱</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;">Responsive</div>
+          <div style="font-size:11px;color:var(--dim2);">Mobile + Desktop design</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 3: FOLDER STRUCTURE ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">03</span><span class="sec-ico">📁</span>
+      <div><span class="sec-ttl">Folder Structure<span class="sec-sub">// Project Layout</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div>
+        <div style="font-size:11px;color:var(--green);font-family:'Fira Code',monospace;margin-bottom:8px;letter-spacing:1px;">🟢 BACKEND (server/)</div>
+        <div class="folder-tree">
+<span class="ft-dir">server/</span>
+├── <span class="ft-dir">models/</span>
+│   ├── <span class="ft-key">User.js</span>
+│   └── <span class="ft-key">Post.js</span>
+├── <span class="ft-dir">routes/</span>
+│   ├── <span class="ft-file">auth.js</span>
+│   └── <span class="ft-file">posts.js</span>
+├── <span class="ft-dir">middleware/</span>
+│   └── <span class="ft-file">protect.js</span>
+├── <span class="ft-dir">config/</span>
+│   └── <span class="ft-file">db.js</span>
+├── <span class="ft-main">index.js</span>
+├── <span class="ft-dim">.env</span>
+└── <span class="ft-dim">package.json</span>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--cyan);font-family:'Fira Code',monospace;margin-bottom:8px;letter-spacing:1px;">⚛️ FRONTEND (client/)</div>
+        <div class="folder-tree">
+<span class="ft-dir">client/</span>  <span class="ft-dim">(React)</span>
+├── <span class="ft-dir">src/</span>
+│   ├── <span class="ft-dir">pages/</span>
+│   │   ├── <span class="ft-file">Home.jsx</span>
+│   │   ├── <span class="ft-file">Login.jsx</span>
+│   │   └── <span class="ft-file">Profile.jsx</span>
+│   ├── <span class="ft-dir">components/</span>
+│   │   ├── <span class="ft-key">PostCard.jsx</span>
+│   │   └── <span class="ft-key">Navbar.jsx</span>
+│   ├── <span class="ft-dir">context/</span>
+│   │   └── <span class="ft-file">AuthContext.jsx</span>
+│   └── <span class="ft-main">App.jsx</span>
+└── <span class="ft-dim">package.json</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 4: API ENDPOINTS ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">04</span><span class="sec-ico">📡</span>
+      <div><span class="sec-ttl">API Endpoints<span class="sec-sub">// REST API Design</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+
+    <div class="card blue-glow"><div class="stripe s-blue"></div>
+      <p style="margin-bottom:14px;"><strong>ሁሉም API Routes — Backend ይዛቸዋል:</strong></p>
+      <table class="endpoints">
+        <tr><th>METHOD</th><th>PATH</th><th>DESCRIPTION</th><th>AUTH</th></tr>
+        <tr>
+          <td><span class="ep-method m-post">POST</span></td>
+          <td class="ep-path">/api/auth/register</td>
+          <td class="ep-desc">አዲስ user ምዝገባ / Register</td>
+          <td><span class="ep-auth auth-n">Public</span></td>
+        </tr>
+        <tr>
+          <td><span class="ep-method m-post">POST</span></td>
+          <td class="ep-path">/api/auth/login</td>
+          <td class="ep-desc">Login → JWT token</td>
+          <td><span class="ep-auth auth-n">Public</span></td>
+        </tr>
+        <tr>
+          <td><span class="ep-method m-get">GET</span></td>
+          <td class="ep-path">/api/posts</td>
+          <td class="ep-desc">ሁሉም posts ያምጣ / All posts</td>
+          <td><span class="ep-auth auth-n">Public</span></td>
+        </tr>
+        <tr>
+          <td><span class="ep-method m-get">GET</span></td>
+          <td class="ep-path">/api/posts/:id</td>
+          <td class="ep-desc">አንድ post / Single post</td>
+          <td><span class="ep-auth auth-n">Public</span></td>
+        </tr>
+        <tr>
+          <td><span class="ep-method m-post">POST</span></td>
+          <td class="ep-path">/api/posts</td>
+          <td class="ep-desc">አዲስ post ፍጠር / Create post</td>
+          <td><span class="ep-auth auth-y">🔐 Auth</span></td>
+        </tr>
+        <tr>
+          <td><span class="ep-method m-put">PUT</span></td>
+          <td class="ep-path">/api/posts/:id</td>
+          <td class="ep-desc">Post ቀይር / Update post</td>
+          <td><span class="ep-auth auth-y">🔐 Auth</span></td>
+        </tr>
+        <tr>
+          <td><span class="ep-method m-delete">DELETE</span></td>
+          <td class="ep-path">/api/posts/:id</td>
+          <td class="ep-desc">Post ሰርዝ / Delete post</td>
+          <td><span class="ep-auth auth-y">🔐 Auth</span></td>
+        </tr>
+        <tr>
+          <td><span class="ep-method m-put">PUT</span></td>
+          <td class="ep-path">/api/posts/:id/like</td>
+          <td class="ep-desc">Post አወደድ / Like post</td>
+          <td><span class="ep-auth auth-y">🔐 Auth</span></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 5: KEY CODE ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">05</span><span class="sec-ico">💻</span>
+      <div><span class="sec-ttl">ዋና Code Pieces<span class="sec-sub">// Backend + Frontend</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar">
+        <div class="code-dots"><span class="cd-r"></span><span class="cd-y"></span><span class="cd-g"></span></div>
+        <span class="code-lbl">server/models/Post.js — Post Schema</span>
+      </div>
+      <pre><span class="kw">const</span> postSchema = <span class="kw">new</span> mongoose.<span class="fn">Schema</span>({
+  title:   { type: String, required: <span class="kw">true</span>, trim: <span class="kw">true</span> },
+  content: { type: String, required: <span class="kw">true</span> },
+  author: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: <span class="str">'User'</span>,      <span class="cm">// User model ጋር ያያይዛል</span>
+    required: <span class="kw">true</span>,
+  },
+  tag:    { type: String, enum: [<span class="str">'tech'</span>,<span class="str">'life'</span>,<span class="str">'edu'</span>], default: <span class="str">'tech'</span> },
+  likes:  [{ type: mongoose.Schema.Types.ObjectId, ref: <span class="str">'User'</span> }],
+  createdAt: { type: Date, default: Date.now },
+}, { timestamps: <span class="kw">true</span> });
+
+<span class="kw">const</span> Post = mongoose.<span class="fn">model</span>(<span class="str">'Post'</span>, postSchema);
+module.exports = Post;</pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar">
+        <div class="code-dots"><span class="cd-r"></span><span class="cd-y"></span><span class="cd-g"></span></div>
+        <span class="code-lbl">server/routes/posts.js — CRUD + Like</span>
+      </div>
+      <pre><span class="cm">// GET ሁሉም posts — populate author name</span>
+router.<span class="fn">get</span>(<span class="str">'/'</span>, <span class="kw">async</span> (req, res) => {
+  <span class="kw">const</span> posts = <span class="kw">await</span> Post.<span class="fn">find</span>()
+    .<span class="fn">populate</span>(<span class="str">'author'</span>, <span class="str">'name email'</span>) <span class="cm">// author info ጨምር</span>
+    .<span class="fn">sort</span>({ createdAt: -<span class="num">1</span> });
+  res.<span class="fn">json</span>({ success: <span class="kw">true</span>, data: posts });
+});
+
+<span class="cm">// POST አዲስ post — protect middleware</span>
+router.<span class="fn">post</span>(<span class="str">'/'</span>, protect, <span class="kw">async</span> (req, res) => {
+  <span class="kw">const</span> post = <span class="kw">await</span> Post.<span class="fn">create</span>({
+    ...req.body,
+    author: req.user.id, <span class="cm">// JWT ውስጥ ካለ user id</span>
+  });
+  res.<span class="fn">status</span>(<span class="num">201</span>).<span class="fn">json</span>({ success: <span class="kw">true</span>, data: post });
+});
+
+<span class="cm">// PUT like/unlike toggle</span>
+router.<span class="fn">put</span>(<span class="str">'/:id/like'</span>, protect, <span class="kw">async</span> (req, res) => {
+  <span class="kw">const</span> post = <span class="kw">await</span> Post.<span class="fn">findById</span>(req.params.id);
+  <span class="kw">const</span> liked = post.likes.<span class="fn">includes</span>(req.user.id);
+  <span class="kw">if</span> (liked) {
+    post.likes = post.likes.<span class="fn">filter</span>(id => id != req.user.id); <span class="cm">// unlike</span>
+  } <span class="kw">else</span> {
+    post.likes.<span class="fn">push</span>(req.user.id);  <span class="cm">// like</span>
+  }
+  <span class="kw">await</span> post.<span class="fn">save</span>();
+  res.<span class="fn">json</span>({ success: <span class="kw">true</span>, likes: post.likes.length });
+});</pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar">
+        <div class="code-dots"><span class="cd-r"></span><span class="cd-y"></span><span class="cd-g"></span></div>
+        <span class="code-lbl">client/src/pages/Home.jsx — React Frontend</span>
+      </div>
+      <pre><span class="kw">import</span> { useState, useEffect } <span class="kw">from</span> <span class="str">'react'</span>;
+<span class="kw">import</span> { useAuth } <span class="kw">from</span> <span class="str">'../context/AuthContext'</span>;
+
+<span class="kw">function</span> <span class="fn">Home</span>() {
+  <span class="kw">const</span> [posts, setPosts]   = useState([]);
+  <span class="kw">const</span> [title, setTitle]   = useState(<span class="str">''</span>);
+  <span class="kw">const</span> [content, setContent] = useState(<span class="str">''</span>);
+  <span class="kw">const</span> { user, token }     = <span class="fn">useAuth</span>(); <span class="cm">// Context ተጠቅሞ</span>
+
+  <span class="cm">// Mount ሲሆን posts load ያድርግ</span>
+  <span class="fn">useEffect</span>(() => { <span class="fn">fetchPosts</span>(); }, []);
+
+  <span class="kw">async function</span> <span class="fn">fetchPosts</span>() {
+    <span class="kw">const</span> res  = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'/api/posts'</span>);
+    <span class="kw">const</span> data = <span class="kw">await</span> res.<span class="fn">json</span>();
+    <span class="fn">setPosts</span>(data.data);
+  }
+
+  <span class="kw">async function</span> <span class="fn">createPost</span>() {
+    <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'/api/posts'</span>, {
+      method: <span class="str">'POST'</span>,
+      headers: {
+        <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span>,
+        <span class="str">'Authorization'</span>: <span class="str">`Bearer ${token}`</span>,
+      },
+      body: JSON.<span class="fn">stringify</span>({ title, content }),
+    });
+    <span class="fn">fetchPosts</span>(); <span class="cm">// Reload</span>
+  }
+
+  <span class="kw">return</span> (
+    <span class="tag">&lt;div&gt;</span>
+      {posts.<span class="fn">map</span>(p => (
+        <span class="tag">&lt;</span><span class="comp">PostCard</span> <span class="prop">key</span>={p._id} <span class="prop">post</span>={p} <span class="prop">onLike</span>={likePost} <span class="tag">/&gt;</span>
+      ))}
+    <span class="tag">&lt;/div&gt;</span>
+  );
+}</pre>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 6: LIVE DEMO ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">06</span><span class="sec-ico">🎮</span>
+      <div><span class="sec-ttl">Live Blog App Demo!<span class="sec-sub">// MERN ስሜት</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+
+    <div class="card green-glow"><div class="stripe s-green"></div>
+      <p><strong>ሙሉ MERN Blog App ምሳሌ!</strong> Posts ፍጠር፣ Like አድርግ፣ ሰርዝ! Users አስተዳድር! Stats ይመልከት! 🔥<br>
+      <em style="font-size:12.5px;color:#1a5040;">Everything working together — posts, users, likes, delete, live stats and API log!</em></p>
+    </div>
+
+    <div class="project-demo">
+      <div class="pd-topbar">
+        <div class="pd-title">🚀 EthioCode Blog — MERN App</div>
+        <div class="pd-badges">
+          <span class="pd-badge pb-m">MongoDB</span>
+          <span class="pd-badge pb-e">Express</span>
+          <span class="pd-badge pb-r">React</span>
+          <span class="pd-badge pb-n">Node</span>
+        </div>
+      </div>
+
+      <div class="pd-nav">
+        <div class="pd-tab on"  onclick="showTab('posts',this)">📝 Posts</div>
+        <div class="pd-tab"     onclick="showTab('users',this)">👥 Users</div>
+        <div class="pd-tab"     onclick="showTab('stats',this)">📊 Stats</div>
+        <div class="pd-tab"     onclick="showTab('api',this)">📡 API Log</div>
+      </div>
+
+      <div class="pd-body">
+
+        <!-- POSTS -->
+        <div class="pd-panel on" id="tab-posts">
+          <div class="post-controls">
+            <input class="pc-inp" id="postTitle"   placeholder="Post title / ርዕስ..." style="flex:2;">
+            <input class="pc-inp" id="postContent" placeholder="Post content / ይዘት...">
+            <select class="pc-sel" id="postTag">
+              <option value="tech">💻 Tech</option>
+              <option value="edu">📚 Education</option>
+              <option value="life">🌿 Life</option>
+            </select>
+            <button class="pc-btn btn-blue" onclick="createPost()">+ Post</button>
+          </div>
+          <div class="posts-list" id="postsList"></div>
+        </div>
+
+        <!-- USERS -->
+        <div class="pd-panel" id="tab-users">
+          <div class="users-grid" id="usersGrid"></div>
+        </div>
+
+        <!-- STATS -->
+        <div class="pd-panel" id="tab-stats">
+          <div class="stats-grid" id="statsGrid"></div>
+        </div>
+
+        <!-- API LOG -->
+        <div class="pd-panel" id="tab-api">
+          <div style="font-size:11px;color:var(--dim);font-family:'Fira Code',monospace;margin-bottom:10px;letter-spacing:1px;">REAL-TIME API LOG</div>
+          <div class="api-log" id="apiLog">
+            <span class="log-dim">← Actions ሲያደርጉ API calls ይታያሉ...</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 7: DEPLOYMENT ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">07</span><span class="sec-ico">🚀</span>
+      <div><span class="sec-ttl">Deployment — Online ማሳያ<span class="sec-sub">// Go Live!</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+
+    <div class="card blue-glow"><div class="stripe s-cyan"></div>
+      <p>App ሰርቶ ከፈጀ Internet ላይ ለሁሉም ማሳያ ጊዜ! Backend + Frontend + Database ሁሉ ሌሎች ሰዎች ማግኘት ይችላሉ!<br>
+      <em style="font-size:12.5px;color:#1a3a5f;">After building, deploy so anyone can access your app from anywhere on the internet!</em></p>
+    </div>
+
+    <div class="deploy-grid">
+      <div class="deploy-card">
+        <div class="dc-num">STEP 01</div>
+        <div class="dc-icon">🍃</div>
+        <div class="dc-title">MongoDB Atlas</div>
+        <div class="dc-sub">Cloud database — Free tier! Connection string .env ውስጥ</div>
+        <div class="dc-cmd">mongodb.com/atlas</div>
+      </div>
+      <div class="deploy-card">
+        <div class="dc-num">STEP 02</div>
+        <div class="dc-icon">🟢</div>
+        <div class="dc-title">Backend → Render</div>
+        <div class="dc-sub">Express server deploy — Free! GitHub connect ያደርጋል</div>
+        <div class="dc-cmd">render.com</div>
+      </div>
+      <div class="deploy-card">
+        <div class="dc-num">STEP 03</div>
+        <div class="dc-icon">⚡</div>
+        <div class="dc-title">Frontend → Netlify</div>
+        <div class="dc-sub">React app deploy — npm run build → Netlify drop!</div>
+        <div class="dc-cmd">netlify.com</div>
+      </div>
+      <div class="deploy-card">
+        <div class="dc-num">STEP 04</div>
+        <div class="dc-icon">🔗</div>
+        <div class="dc-title">Connect APIs</div>
+        <div class="dc-sub">React ውስጥ REACT_APP_API_URL=Render URL ቀምጥ</div>
+        <div class="dc-cmd">.env.production</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAKEAWAYS ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">08</span><span class="sec-ico">📌</span>
+      <div><span class="sec-ttl">ዋና ዋና ነጥቦች<span class="sec-sub">// All Lessons Combined!</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+    <div class="takeaways">
+      <div class="ta-row">
+        <div class="ta-dot" style="background:linear-gradient(135deg,rgba(6,182,212,0.2),rgba(59,130,246,0.2));border:1px solid rgba(6,182,212,0.3);color:var(--cyan);">⚛️</div>
+        <div class="ta-body">
+          <strong>React (Frontend) — User ሚያያው ሁሉ</strong>
+          <p>Components, Props, useState, useEffect, Context, Router — ሁሉም አብሮ ሰርቶ ቆንጆ UI ይሰራሉ!<br><em style="color:#2a4a5f;">Lessons 10-14: React is the face of the app — what users see and interact with.</em></p>
+        </div>
+      </div>
+      <div class="ta-row">
+        <div class="ta-dot" style="background:linear-gradient(135deg,rgba(16,185,129,0.2),rgba(6,182,212,0.2));border:1px solid rgba(16,185,129,0.3);color:var(--green);">🟢</div>
+        <div class="ta-body">
+          <strong>Node.js + Express (Backend) — Logic ሁሉ</strong>
+          <p>REST API routes, Middleware, Auth, JSON responses — React ን ሁሉ ይሰጣል!<br><em style="color:#1a4a3f;">Lesson 15: Express handles all the business logic and serves data to React.</em></p>
+        </div>
+      </div>
+      <div class="ta-row">
+        <div class="ta-dot" style="background:linear-gradient(135deg,rgba(16,185,129,0.2),rgba(245,158,11,0.2));border:1px solid rgba(16,185,129,0.3);color:var(--green);">🍃</div>
+        <div class="ta-body">
+          <strong>MongoDB + Mongoose (Database) — ውሂብ ሁሉ</strong>
+          <p>Documents, Schema, CRUD, Populate, Query — ሁሉም ውሂብ ቋሚ ሆኖ ይቀምጣል!<br><em style="color:#1a4a3f;">Lesson 16: MongoDB stores all data permanently — users, posts, likes, everything.</em></p>
+        </div>
+      </div>
+      <div class="ta-row">
+        <div class="ta-dot" style="background:linear-gradient(135deg,rgba(139,92,246,0.2),rgba(236,72,153,0.2));border:1px solid rgba(139,92,246,0.3);color:var(--purple);">🔐</div>
+        <div class="ta-body">
+          <strong>JWT + bcrypt (Security) — ደህንነት</strong>
+          <p>Password hash, Token auth, Protected routes — ሁሉም ደህንነቱ ጠብቆ ይሰራሉ!<br><em style="color:#3a2a5f;">Lesson 17: Security layer — bcrypt hashes passwords, JWT protects routes.</em></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ QUIZ ══ -->
+  <div class="sec">
+    <div class="sec-hdr">
+      <span class="sec-n">09</span><span class="sec-ico">🎯</span>
+      <div><span class="sec-ttl">Final Quiz<span class="sec-sub">// ሁሉም ትምህርቶች!</span></span></div>
+      <div class="sec-ln"></div>
+    </div>
+    <div class="quiz-wrap">
+      <div class="quiz-q">❓ MERN Stack ውስጥ ውሂብ (data) ቋሚ የሚቀመጠው የቱ technology ውስጥ ነው?</div>
+      <div class="quiz-qsub">In the MERN Stack, which technology stores data permanently?</div>
+      <div class="quiz-opts" id="quiz">
+        <div class="quiz-opt" onclick="answer(this,false)">
+          <span class="q-l">A</span> React — Browser ውስጥ useState
+        </div>
+        <div class="quiz-opt" onclick="answer(this,false)">
+          <span class="q-l">B</span> Express — Server memory ውስጥ array
+        </div>
+        <div class="quiz-opt" onclick="answer(this,true)">
+          <span class="q-l">C</span> MongoDB — Database documents ✅
+        </div>
+        <div class="quiz-opt" onclick="answer(this,false)">
+          <span class="q-l">D</span> Node.js — File system ውስጥ
+        </div>
+      </div>
+      <div class="quiz-fb" id="feedback"></div>
+    </div>
+  </div>
+
+  <!-- ══ FOOTER ══ -->
+  <div class="ft-card">
+    <div class="ft-ttl">🎉 ክፍል 18 — MERN STACK!</div>
+    <p class="ft-sub"><strong>祝贺! Congratulations!</strong> 18 ትምህርቶች ጨረሰህ! HTML ➜ CSS ➜ JS ➜ React ➜ Node ➜ MongoDB ➜ Auth ➜ Full Stack! 🚀</p>
+    <p class="ft-sub" style="margin-top:8px;">ቀጣይ: <strong style="color:var(--gold);">TypeScript, Next.js, Docker, AWS... ✨</strong></p>
+    <p class="ft-sub" style="margin-top:8px;">🌐 <a href="https://ethiocodesoftselect.netlify.app/" target="_blank">ethiocodesoftselect.netlify.app</a></p>
+    <p class="ft-sub" style="margin-top:4px;"><a href="https://t.me/EthioCodeSoftSelect">✈ @EthioCodeSoftSelect</a></p>
+    <a class="ft-btn" href="https://t.me/EthioCodeSoftSelect">ቻናሉን ክፈቱ → Join 🚀</a>
+    <div class="ft-cr">
+      <span>✍️ Created by</span><strong>@AppMinds_ET</strong>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+/* ═══════════════════════════════════════════════
+   MERN BLOG APP SIMULATOR
+═══════════════════════════════════════════════ */
+const USERS = [
+  { id:'u1', name:'Abel Tesfaye',  email:'abel@ethiocode.com',  role:'admin',  emoji:'👨‍💻', color:'#3b82f6' },
+  { id:'u2', name:'Sara Kebede',   email:'sara@ethiocode.com',   role:'user',   emoji:'🎨', color:'#ec4899' },
+  { id:'u3', name:'Kebe Haile',    email:'kebe@ethiocode.com',   role:'user',   emoji:'⚙️', color:'#8b5cf6' },
+  { id:'u4', name:'Mimi Abebe',    email:'mimi@ethiocode.com',   role:'user',   emoji:'📚', color:'#10b981' },
+];
+
+let posts = [
+  { id:'p1', title:'HTML ምን ያህል ቀላል ነው!', content:'DOCTYPE ጀምሮ body ድረስ — ሁሉም web page ይህ structure አለው!', author:'u1', tag:'edu',  likes:['u2','u3'], createdAt: Date.now()-3600000 },
+  { id:'p2', title:'React ን ወደደኩ ❤️',      content:'useState ብቻ ተጠቅሜ Todo App ሰራሁ! JavaScript ን አወቅ ቢሆን React ቀላሉ ነው!', author:'u2', tag:'tech', likes:['u1'],     createdAt: Date.now()-1800000 },
+  { id:'p3', title:'MongoDB Atlas Free!',   content:'Free tier 512MB ነፃ ነው። Production project ለ start ትጠቀምበታለህ!', author:'u3', tag:'tech', likes:[],          createdAt: Date.now()-600000  },
+];
+
+const TAG_COLORS = {
+  tech: { bg:'rgba(59,130,246,0.1)',  color:'#60a5fa', label:'💻 Tech' },
+  edu:  { bg:'rgba(16,185,129,0.1)',  color:'#34d399', label:'📚 Edu'  },
+  life: { bg:'rgba(245,158,11,0.1)',  color:'#fbbf24', label:'🌿 Life' },
+};
+
+let logLines = [];
+let currentUser = USERS[0]; // logged in as Abel
+
+function genId() { return 'p'+Date.now().toString(36); }
+function timeAgo(ts) {
+  const d = Date.now()-ts;
+  if (d<60000)  return 'Just now';
+  if (d<3600000) return Math.floor(d/60000)+'m ago';
+  return Math.floor(d/3600000)+'h ago';
+}
+
+function addLog(method, path, status) {
+  const colors = { GET:'log-get', POST:'log-post', DELETE:'log-delete', PUT:'log-gold' };
+  const cls = colors[method] || 'log-dim';
+  logLines.unshift(`<span class="${cls}">${method}</span> <span class="log-dim">${path}</span> → <span class="${status<300?'log-get':'log-delete'}">${status}</span> <span class="log-dim">${new Date().toLocaleTimeString()}</span>`);
+  if (logLines.length > 20) logLines.pop();
+  const el = document.getElementById('apiLog');
+  if (el) el.innerHTML = logLines.join('\n') || '<span class="log-dim">← Actions ሲያደርጉ...</span>';
+}
+
+function renderPosts() {
+  const el = document.getElementById('postsList');
+  if (!el) return;
+  if (!posts.length) { el.innerHTML = '<div class="empty-state">📝 ምንም post የለም — ፍጠር!</div>'; updateStats(); return; }
+  el.innerHTML = posts.map(p => {
+    const author = USERS.find(u=>u.id===p.author) || USERS[0];
+    const tc = TAG_COLORS[p.tag] || TAG_COLORS.tech;
+    const liked = p.likes.includes(currentUser.id);
+    return `
+      <div class="post-card">
+        <div class="pc-top">
+          <div class="pc-author">
+            <div class="pc-av" style="background:${author.color}22;color:${author.color};">${author.emoji}</div>
+            <span class="pc-name">${author.name}</span>
+            <span class="pc-tag-badge" style="background:${tc.bg};color:${tc.color};">${tc.label}</span>
+          </div>
+          ${p.author===currentUser.id ? `<button class="pc-del" onclick="deletePost('${p.id}')" title="Delete">✕</button>` : ''}
+        </div>
+        <div class="pc-body"><strong style="display:block;color:var(--text);margin-bottom:4px;">${p.title}</strong>${p.content}</div>
+        <div class="pc-footer">
+          <button class="pc-like ${liked?'liked':''}" onclick="likePost('${p.id}')">
+            ${liked?'❤️':'🤍'} ${p.likes.length}
+          </button>
+          <span class="pc-time">${timeAgo(p.createdAt)}</span>
+        </div>
+      </div>`;
+  }).join('');
+  updateStats();
+}
+
+function createPost() {
+  const title   = document.getElementById('postTitle').value.trim();
+  const content = document.getElementById('postContent').value.trim();
+  const tag     = document.getElementById('postTag').value;
+  if (!title || !content) return;
+  posts.unshift({ id:genId(), title, content, author:currentUser.id, tag, likes:[], createdAt:Date.now() });
+  document.getElementById('postTitle').value = '';
+  document.getElementById('postContent').value = '';
+  addLog('POST','/api/posts',201);
+  renderPosts();
+}
+
+function deletePost(id) {
+  posts = posts.filter(p=>p.id!==id);
+  addLog('DELETE','/api/posts/'+id,200);
+  renderPosts();
+}
+
+function likePost(id) {
+  const post = posts.find(p=>p.id===id);
+  if (!post) return;
+  const idx = post.likes.indexOf(currentUser.id);
+  if (idx>-1) post.likes.splice(idx,1); else post.likes.push(currentUser.id);
+  addLog('PUT','/api/posts/'+id+'/like',200);
+  renderPosts();
+}
+
+function renderUsers() {
+  const el = document.getElementById('usersGrid');
+  if (!el) return;
+  el.innerHTML = USERS.map(u => `
+    <div class="user-card">
+      <div class="uc-av" style="background:${u.color}18;color:${u.color};">${u.emoji}</div>
+      <div class="uc-name">${u.name}</div>
+      <div class="uc-email">${u.email}</div>
+      <span class="uc-role ${u.role==='admin'?'role-a':'role-u'}">${u.role}</span>
+    </div>`).join('');
+  addLog('GET','/api/users',200);
+}
+
+function updateStats() {
+  const el = document.getElementById('statsGrid');
+  if (!el) return;
+  const totalLikes = posts.reduce((s,p)=>s+p.likes.length,0);
+  el.innerHTML = [
+    { val:posts.length,  lbl:'Total Posts',  sub:'POST /api/posts',      color:'var(--blue)'   },
+    { val:USERS.length,  lbl:'Total Users',  sub:'GET /api/users',       color:'var(--green)'  },
+    { val:totalLikes,    lbl:'Total Likes',  sub:'PUT /api/posts/:like', color:'var(--pink)'   },
+    { val:posts.filter(p=>p.tag==='tech').length, lbl:'Tech Posts', sub:'tag: tech', color:'var(--cyan)' },
+  ].map(s=>`
+    <div class="stat-card">
+      <div class="stat-val" style="color:${s.color};">${s.val}</div>
+      <div class="stat-lbl">${s.lbl}</div>
+      <div class="stat-sub">${s.sub}</div>
+    </div>`).join('');
+}
+
+// Tab switcher
+function showTab(name, el) {
+  document.querySelectorAll('.pd-panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.pd-tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('tab-'+name).classList.add('on');
+  el.classList.add('on');
+  if (name==='users') { renderUsers(); }
+  if (name==='stats') { updateStats(); addLog('GET','/api/stats',200); }
+  if (name==='api')   { addLog('GET','/api/logs',200); }
+}
+
+// Init
+addLog('GET','/api/posts',200);
+renderPosts();
+
+// Quiz
+let answered = false;
+function answer(el, correct) {
+  if (answered) return;
+  answered = true;
+  document.querySelectorAll('.quiz-opt').forEach(o=>o.style.pointerEvents='none');
+  const fb = document.getElementById('feedback');
+  if (correct) {
+    el.classList.add('correct');
+    fb.className = 'quiz-fb show qf-c';
+    fb.innerHTML = '✅ ትክክል ነው! <strong>MongoDB</strong> = ቋሚ database! React=UI, Express=Logic, Node=Runtime — ውሂቡ ቋሚ የሚቀምጠው MongoDB ብቻ ነው!<br><em style="opacity:0.7;font-size:12px;">MERN: MongoDB(Data) + Express(API) + React(UI) + Node(Runtime) = Complete Full Stack App!</em>';
+  } else {
+    el.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt')[2].classList.add('correct');
+    fb.className = 'quiz-fb show qf-w';
+    fb.innerHTML = '❌ ትክክል አይደለም! <strong>MongoDB</strong> ብቻ ውሂብ ቋሚ ያስቀምጣል! React state = page refresh ሲሆን ይጠፋል | Array = server restart ሲሆን ይጠፋል!<br><em style="opacity:0.7;font-size:12px;">Only a database (MongoDB) persists data permanently.</em>';
+  }
+}
+</script>
+</body>
+</html>

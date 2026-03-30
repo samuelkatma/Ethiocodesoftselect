@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML ትምህርት - ክፍል 15 | Node.js & Express</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Noto+Sans+Ethiopic:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #021008;
+      --card: #041a0e;
+      --border: #083020;
+      --accent: #22c55e;
+      --accent2: #86efac;
+      --accent3: #facc15;
+      --accent4: #60a5fa;
+      --text: #e2e8f0;
+      --text-dim: #94a3b8;
+      --code-bg: #010a04;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: 'Noto Sans Ethiopic', sans-serif; min-height: 100vh; }
+    body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at 15% 20%, rgba(34,197,94,0.08) 0%, transparent 50%), radial-gradient(ellipse at 85% 80%, rgba(96,165,250,0.05) 0%, transparent 50%); pointer-events: none; z-index: 0; }
+
+    .container { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; position: relative; z-index: 1; }
+
+    .header { text-align: center; margin-bottom: 50px; animation: fadeDown 0.8s ease both; }
+    .channel-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.2); padding: 6px 16px; border-radius: 999px; font-size: 13px; color: var(--accent); margin-bottom: 20px; }
+    .lesson-number { font-size: 13px; color: var(--accent3); letter-spacing: 3px; font-family: 'Fira Code', monospace; margin-bottom: 12px; }
+    h1 { font-size: clamp(1.9rem, 5vw, 3rem); font-weight: 900; line-height: 1.15; background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent4) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 16px; }
+    .subtitle { color: var(--text-dim); font-size: 15px; line-height: 1.7; }
+    .divider { width: 60px; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent4)); margin: 24px auto; border-radius: 2px; }
+
+    .creator-bar { display: flex; align-items: center; justify-content: center; gap: 10px; background: rgba(34,197,94,0.05); border: 1px solid rgba(34,197,94,0.15); border-radius: 12px; padding: 12px 20px; margin: 20px 0 0; }
+    .creator-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent4)); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; color: #000; }
+    .creator-label { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; font-family: 'Fira Code', monospace; }
+    .creator-name { font-size: 15px; font-weight: 700; color: var(--accent); }
+
+    .section { margin-bottom: 36px; animation: fadeUp 0.6s ease both; }
+    .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .section-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .icon-green  { background: rgba(34,197,94,0.12); }
+    .icon-yellow { background: rgba(250,204,21,0.12); }
+    .icon-blue   { background: rgba(96,165,250,0.12); }
+    .icon-pink   { background: rgba(244,114,182,0.12); }
+    .section-title { font-size: 1.2rem; font-weight: 700; color: #fff; }
+    .section-title span { font-size: 0.85rem; font-weight: 400; color: var(--text-dim); margin-left: 8px; font-family: 'Fira Code', monospace; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 16px; position: relative; overflow: hidden; }
+    .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; opacity: 0.7; }
+    .card.green::before  { background: linear-gradient(90deg, var(--accent), transparent); }
+    .card.yellow::before { background: linear-gradient(90deg, var(--accent3), transparent); }
+    .card.blue::before   { background: linear-gradient(90deg, var(--accent4), transparent); }
+    .card.pink::before   { background: linear-gradient(90deg, #f472b6, transparent); }
+    .card p { color: var(--text-dim); line-height: 1.9; font-size: 15px; }
+    .card p strong { color: var(--text); }
+
+    .info-box { background: rgba(34,197,94,0.05); border: 1px solid rgba(34,197,94,0.12); border-radius: 12px; padding: 16px 20px; margin: 16px 0; display: flex; gap: 12px; }
+    .info-box p { color: var(--text); font-size: 14px; line-height: 1.7; margin: 0; }
+
+    /* Frontend vs Backend visual */
+    .arch-visual { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; margin: 16px 0; }
+    .arch-box { border-radius: 14px; padding: 18px; text-align: center; }
+    .arch-box h4 { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .arch-box ul { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+    .arch-box ul li { font-size: 12px; color: var(--text-dim); }
+    .frontend-box { background: rgba(96,165,250,0.08); border: 1px solid rgba(96,165,250,0.2); }
+    .frontend-box h4 { color: var(--accent4); }
+    .backend-box  { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.2); }
+    .backend-box h4 { color: var(--accent); }
+    .arch-arrow { text-align: center; }
+    .arch-arrow div { font-size: 22px; color: var(--accent3); }
+    .arch-arrow p { font-size: 10px; color: var(--text-dim); font-family: 'Fira Code', monospace; }
+
+    /* HTTP methods */
+    .methods-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin: 16px 0; }
+    .method-card { border-radius: 12px; padding: 14px; border: 1px solid; }
+    .method-card .verb { font-family: 'Fira Code', monospace; font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .method-card .desc { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+    .m-get    { background: rgba(34,197,94,0.08);  border-color: rgba(34,197,94,0.2);  }
+    .m-get    .verb { color: var(--accent); }
+    .m-post   { background: rgba(96,165,250,0.08);  border-color: rgba(96,165,250,0.2); }
+    .m-post   .verb { color: var(--accent4); }
+    .m-put    { background: rgba(250,204,21,0.08);  border-color: rgba(250,204,21,0.2); }
+    .m-put    .verb { color: var(--accent3); }
+    .m-delete { background: rgba(239,68,68,0.08);   border-color: rgba(239,68,68,0.2);  }
+    .m-delete .verb { color: #f87171; }
+    .m-patch  { background: rgba(167,139,250,0.08); border-color: rgba(167,139,250,0.2);}
+    .m-patch  .verb { color: #a78bfa; }
+
+    /* Code */
+    .code-wrap { background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 16px 0; }
+    .code-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border); }
+    .code-dots { display: flex; gap: 6px; }
+    .code-dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .code-label { font-family: 'Fira Code', monospace; font-size: 11px; color: var(--text-dim); }
+    pre { padding: 20px; font-family: 'Fira Code', monospace; font-size: 12.5px; line-height: 1.85; overflow-x: auto; color: #e2e8f0; }
+    .hl-kw      { color: #c084fc; }
+    .hl-str     { color: #6bcb77; }
+    .hl-num     { color: #fb923c; }
+    .hl-fn      { color: #61dafb; }
+    .hl-comment { color: #3d5166; font-style: italic; }
+    .hl-tag     { color: #ff6b6b; }
+    .hl-node    { color: #22c55e; }
+    .hl-http    { color: #facc15; }
+    .hl-prop    { color: #34d399; }
+
+    /* ══ API Simulator ══ */
+    .api-sim { border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin: 16px 0; }
+    .api-sim-header { background: rgba(34,197,94,0.06); padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+    .api-sim-title { font-size: 14px; font-weight: 700; color: var(--accent); }
+    .server-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+    .api-controls { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; }
+    .api-btn { padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; transition: all 0.2s; font-family: 'Fira Code', monospace; }
+    .btn-get    { background: rgba(34,197,94,0.15);  color: var(--accent);  border: 1px solid rgba(34,197,94,0.3);  }
+    .btn-post   { background: rgba(96,165,250,0.15); color: var(--accent4); border: 1px solid rgba(96,165,250,0.3); }
+    .btn-put    { background: rgba(250,204,21,0.15); color: var(--accent3); border: 1px solid rgba(250,204,21,0.3); }
+    .btn-delete { background: rgba(239,68,68,0.12);  color: #f87171;        border: 1px solid rgba(239,68,68,0.25); }
+    .api-btn:hover { opacity: 0.8; transform: scale(1.02); }
+
+    .api-output { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+    .api-panel { padding: 16px 20px; }
+    .api-panel:first-child { border-right: 1px solid var(--border); }
+    .api-panel-label { font-size: 10px; color: var(--text-dim); font-family: 'Fira Code', monospace; letter-spacing: 1px; margin-bottom: 10px; }
+    .api-request  { font-family: 'Fira Code', monospace; font-size: 12px; line-height: 1.8; color: var(--accent3); }
+    .api-response { font-family: 'Fira Code', monospace; font-size: 12px; line-height: 1.8; }
+    .status-ok  { color: var(--accent); }
+    .status-err { color: #f87171; }
+    .json-key   { color: var(--accent4); }
+    .json-val   { color: var(--accent2); }
+    .json-str   { color: #6bcb77; }
+    .json-num   { color: #fb923c; }
+
+    /* Users table */
+    .users-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    .users-table th { font-size: 11px; color: var(--text-dim); padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); font-family: 'Fira Code', monospace; }
+    .users-table td { font-size: 12px; padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.03); }
+    .users-table tr:hover td { background: rgba(34,197,94,0.03); }
+
+    /* step list */
+    .step-list { display: flex; flex-direction: column; gap: 14px; }
+    .step-item { display: flex; gap: 16px; align-items: flex-start; }
+    .step-num { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent4)); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; color: #000; margin-top: 2px; }
+    .step-content p { font-size: 14px; line-height: 1.7; color: var(--text-dim); margin: 0; }
+    .step-content strong { color: var(--text); display: block; margin-bottom: 2px; font-size: 15px; }
+
+    /* Quiz */
+    .quiz-card { background: linear-gradient(135deg, rgba(34,197,94,0.07), rgba(96,165,250,0.04)); border: 1px solid rgba(34,197,94,0.2); border-radius: 16px; padding: 24px; }
+    .quiz-q { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 16px; line-height: 1.5; }
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+    .quiz-opt { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 12px 16px; font-size: 14px; color: var(--text-dim); cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; }
+    .quiz-opt:hover { background: rgba(34,197,94,0.07); border-color: rgba(34,197,94,0.3); color: var(--text); }
+    .quiz-opt.correct { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.4); color: var(--accent); }
+    .quiz-opt.wrong   { background: rgba(239,68,68,0.07); border-color: rgba(239,68,68,0.3); color: #ef4444; }
+    .opt-letter { width: 24px; height: 24px; border-radius: 6px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; font-family: 'Fira Code', monospace; flex-shrink: 0; }
+    .quiz-feedback { margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 14px; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.correct { background: rgba(34,197,94,0.08); color: var(--accent); border: 1px solid rgba(34,197,94,0.2); }
+    .quiz-feedback.wrong   { background: rgba(239,68,68,0.07); color: #ef4444; border: 1px solid rgba(239,68,68,0.2); }
+
+    .footer { margin-top: 50px; text-align: center; padding: 28px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; }
+    .footer p { color: var(--text-dim); font-size: 14px; line-height: 1.8; }
+    .footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .next-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; background: linear-gradient(135deg, var(--accent), var(--accent4)); color: #000; padding: 12px 28px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; transition: opacity 0.2s, transform 0.2s; }
+    .next-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+    .creator-footer { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .creator-footer span { font-size: 13px; color: var(--text-dim); }
+    .creator-footer strong { color: var(--accent); }
+
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp   { from { opacity: 0; transform: translateY(20px); }  to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="channel-badge">✈ EthioCode SoftSelect</div>
+    <div class="lesson-number">LESSON 15 · NODE.JS & EXPRESS</div>
+    <h1>Node.js & Express 🟢<br>Backend Development!</h1>
+    <div class="divider"></div>
+    <p class="subtitle">JavaScript ን Server ላይ አስሮጥ! Full Stack ወደ መሄጃው! 🔥<br>
+    <em style="font-size:13px; color:#64748b;">Run JavaScript on the server! Build APIs that your React app can talk to!</em></p>
+    <div class="creator-bar">
+      <div class="creator-avatar">A</div>
+      <div>
+        <div class="creator-label">CREATED BY</div>
+        <div class="creator-name">@AppMinds_ET</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 1: What is Node.js -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-green">🟢</div>
+      <div><div class="section-title">Node.js ምንድን ነው? <span>// What is Node.js?</span></div></div>
+    </div>
+
+    <div class="card green">
+      <p><strong>Node.js</strong> — JavaScript ን Browser ሳይሆን <strong>Server (computer) ላይ</strong> ለማስሮጥ! Chrome ውስጥ ያለ V8 engine ይጠቀማል!<br>
+      <em style="font-size:13px; color:#64748b;">Node.js lets JavaScript run on the server — not just in the browser! Same language, both sides!</em></p>
+      <div class="info-box">
+        <span style="font-size:20px;">💡</span>
+        <p><strong>ቁልፍ ሐሳብ:</strong> Browser = Frontend JS | Node.js = Backend JS — <strong>አንድ ቋንቋ ሁለቱም ቦታ!</strong><br>
+        <em style="color:#64748b; font-size:13px;">One language (JavaScript) for both frontend and backend — that's the power of Node.js!</em></p>
+      </div>
+    </div>
+
+    <!-- Frontend vs Backend -->
+    <div class="card yellow">
+      <p style="margin-bottom:14px;"><strong>🏗️ Frontend vs Backend — ልዩነቱ:</strong></p>
+      <div class="arch-visual">
+        <div class="arch-box frontend-box">
+          <h4>🖥️ Frontend (React)</h4>
+          <ul>
+            <li>Browser ውስጥ ይሰራል</li>
+            <li>UI — ምን ይታያል</li>
+            <li>HTML, CSS, React</li>
+            <li>User ያያዋል</li>
+          </ul>
+        </div>
+        <div class="arch-arrow">
+          <div>⟷</div>
+          <p>HTTP<br>Request<br>/Response</p>
+        </div>
+        <div class="arch-box backend-box">
+          <h4>🟢 Backend (Node.js)</h4>
+          <ul>
+            <li>Server ላይ ይሰራል</li>
+            <li>API — ውሂብ ይሰጣል</li>
+            <li>Node.js, Express</li>
+            <li>Database ጋር ይነጋገራል</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: First Node.js Server -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-green">⚙️</div>
+      <div><div class="section-title">Step 1 — Node.js Server <span>// http module</span></div></div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span class="code-label">server.js — ፊተኛ Node.js Server</span>
+      </div>
+      <pre><span class="hl-comment">// Node.js built-in http module</span>
+<span class="hl-kw">const</span> http = <span class="hl-fn">require</span>(<span class="hl-str">'http'</span>);
+
+<span class="hl-comment">// Server ስራ</span>
+<span class="hl-kw">const</span> server = http.<span class="hl-fn">createServer</span>((req, res) => {
+  res.<span class="hl-fn">writeHead</span>(<span class="hl-num">200</span>, { <span class="hl-str">'Content-Type'</span>: <span class="hl-str">'text/plain'</span> });
+  res.<span class="hl-fn">end</span>(<span class="hl-str">'ሰላም Node.js! 🟢'</span>);
+});
+
+<span class="hl-comment">// Port 3000 ላይ listen</span>
+server.<span class="hl-fn">listen</span>(<span class="hl-num">3000</span>, () => {
+  console.<span class="hl-fn">log</span>(<span class="hl-str">'Server running on port 3000!'</span>);
+});
+
+<span class="hl-comment">// Terminal ውስጥ: node server.js</span>
+<span class="hl-comment">// Browser: http://localhost:3000</span></pre>
+    </div>
+
+    <div class="card green">
+      <p><strong>Express</strong> — Node.js ላይ የተሰራ Framework። HTTP server ን ቀላሉን ለማስሮጥ! Routes, Middleware ሁሉም አብሮ!<br>
+      <em style="font-size:13px; color:#64748b;">Express makes building servers much easier — routing, middleware, JSON responses, all simplified!</em></p>
+      <div class="info-box">
+        <span style="font-size:20px;">📦</span>
+        <p><strong>Install:</strong> <code style="font-family:'Fira Code',monospace; color:var(--accent);">npm init -y</code> ከዚያ <code style="font-family:'Fira Code',monospace; color:var(--accent);">npm install express</code><br>
+        <em style="color:#64748b; font-size:13px;">npm = Node Package Manager — packages ለማውረድ!</em></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Express -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-yellow">🚀</div>
+      <div><div class="section-title">Step 2 — Express Server <span>// Routes & API</span></div></div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span class="code-label">app.js — Express Server ሙሉ ምሳሌ</span>
+      </div>
+      <pre><span class="hl-kw">const</span> express = <span class="hl-fn">require</span>(<span class="hl-str">'express'</span>);
+<span class="hl-kw">const</span> app = <span class="hl-fn">express</span>();
+
+<span class="hl-comment">// Middleware — JSON ለማንበብ</span>
+app.<span class="hl-fn">use</span>(express.<span class="hl-fn">json</span>());
+
+<span class="hl-comment">// ── ዋና data ──────────────────────────────</span>
+<span class="hl-kw">let</span> users = [
+  { id: <span class="hl-num">1</span>, name: <span class="hl-str">'Abel'</span>,  role: <span class="hl-str">'admin'</span>     },
+  { id: <span class="hl-num">2</span>, name: <span class="hl-str">'Sara'</span>,  role: <span class="hl-str">'developer'</span> },
+  { id: <span class="hl-num">3</span>, name: <span class="hl-str">'Kebe'</span>,  role: <span class="hl-str">'designer'</span>  },
+];
+
+<span class="hl-comment">// ── GET /api/users — ሁሉም users ──────────</span>
+app.<span class="hl-fn">get</span>(<span class="hl-str">'/api/users'</span>, (req, res) => {
+  res.<span class="hl-fn">json</span>({ success: <span class="hl-kw">true</span>, data: users });
+});
+
+<span class="hl-comment">// ── GET /api/users/:id — አንድ user ────────</span>
+app.<span class="hl-fn">get</span>(<span class="hl-str">'/api/users/:id'</span>, (req, res) => {
+  <span class="hl-kw">const</span> user = users.<span class="hl-fn">find</span>(u => u.id === +req.params.id);
+  <span class="hl-kw">if</span> (!user) <span class="hl-kw">return</span> res.<span class="hl-fn">status</span>(<span class="hl-num">404</span>).<span class="hl-fn">json</span>({ error: <span class="hl-str">'Not found'</span> });
+  res.<span class="hl-fn">json</span>({ success: <span class="hl-kw">true</span>, data: user });
+});
+
+<span class="hl-comment">// ── POST /api/users — አዲስ user ───────────</span>
+app.<span class="hl-fn">post</span>(<span class="hl-str">'/api/users'</span>, (req, res) => {
+  <span class="hl-kw">const</span> newUser = { id: Date.<span class="hl-fn">now</span>(), ...req.body };
+  users.<span class="hl-fn">push</span>(newUser);
+  res.<span class="hl-fn">status</span>(<span class="hl-num">201</span>).<span class="hl-fn">json</span>({ success: <span class="hl-kw">true</span>, data: newUser });
+});
+
+<span class="hl-comment">// ── DELETE /api/users/:id ─────────────────</span>
+app.<span class="hl-fn">delete</span>(<span class="hl-str">'/api/users/:id'</span>, (req, res) => {
+  users = users.<span class="hl-fn">filter</span>(u => u.id !== +req.params.id);
+  res.<span class="hl-fn">json</span>({ success: <span class="hl-kw">true</span>, message: <span class="hl-str">'Deleted!'</span> });
+});
+
+<span class="hl-comment">// ── Server ጀምር ───────────────────────────</span>
+app.<span class="hl-fn">listen</span>(<span class="hl-num">3000</span>, () =>
+  console.<span class="hl-fn">log</span>(<span class="hl-str">'🟢 Server on http://localhost:3000'</span>)
+);</pre>
+    </div>
+  </div>
+
+  <!-- Section 4: HTTP Methods -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-blue">📡</div>
+      <div><div class="section-title">HTTP Methods — CRUD <span>// GET POST PUT DELETE</span></div></div>
+    </div>
+
+    <div class="methods-grid">
+      <div class="method-card m-get">
+        <div class="verb">GET</div>
+        <div class="desc">ውሂብ ማንበብ / Read data<br>GET /api/users</div>
+      </div>
+      <div class="method-card m-post">
+        <div class="verb">POST</div>
+        <div class="desc">አዲስ ውሂብ / Create new<br>POST /api/users</div>
+      </div>
+      <div class="method-card m-put">
+        <div class="verb">PUT</div>
+        <div class="desc">ሙሉ ለውጥ / Full update<br>PUT /api/users/1</div>
+      </div>
+      <div class="method-card m-patch">
+        <div class="verb">PATCH</div>
+        <div class="desc">ከፊል ለውጥ / Partial update<br>PATCH /api/users/1</div>
+      </div>
+      <div class="method-card m-delete">
+        <div class="verb">DELETE</div>
+        <div class="desc">ውሂብ ማስወጣት / Delete<br>DELETE /api/users/1</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5: API Simulator DEMO -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-green">🎮</div>
+      <div><div class="section-title">Live Demo — API Simulator! <span>// Try REST API</span></div></div>
+    </div>
+
+    <div class="card green">
+      <p><strong>Express REST API ምሳሌ!</strong> GET, POST, DELETE ሞክር — Server response ያሳያል! 🔥<br>
+      <em style="font-size:13px; color:#64748b;">Simulate a real Express REST API — send requests and see JSON responses!</em></p>
+    </div>
+
+    <div class="api-sim">
+      <div class="api-sim-header">
+        <div class="server-dot"></div>
+        <div class="api-sim-title">🟢 Express Server — localhost:3000</div>
+        <div style="margin-left:auto; font-size:11px; color:var(--text-dim); font-family:'Fira Code',monospace;">API Simulator</div>
+      </div>
+
+      <div class="api-controls">
+        <button class="api-btn btn-get"    onclick="apiCall('GET_ALL')">GET /api/users</button>
+        <button class="api-btn btn-get"    onclick="apiCall('GET_ONE')">GET /api/users/1</button>
+        <button class="api-btn btn-post"   onclick="apiCall('POST')">POST /api/users</button>
+        <button class="api-btn btn-put"    onclick="apiCall('PUT')">PUT /api/users/1</button>
+        <button class="api-btn btn-delete" onclick="apiCall('DELETE')">DELETE /api/users/3</button>
+      </div>
+
+      <div class="api-output">
+        <div class="api-panel">
+          <div class="api-panel-label">REQUEST</div>
+          <div class="api-request" id="apiRequest">← Request ምረጥ...</div>
+        </div>
+        <div class="api-panel">
+          <div class="api-panel-label">RESPONSE</div>
+          <div class="api-response" id="apiResponse">← Response ይጠብቃል...</div>
+        </div>
+      </div>
+
+      <!-- Users table -->
+      <div style="padding:0 20px 16px;">
+        <div style="font-size:10px; color:var(--text-dim); font-family:'Fira Code',monospace; margin-bottom:8px; letter-spacing:1px;">DATABASE (in-memory)</div>
+        <table class="users-table" id="usersTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 6: React + Express -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-blue">🔗</div>
+      <div><div class="section-title">React + Express — Full Stack! <span>// fetch API</span></div></div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span class="code-label">React — Express API ጋር ለመነጋገር</span>
+      </div>
+      <pre><span class="hl-kw">import</span> { useState, useEffect } <span class="hl-kw">from</span> <span class="hl-str">'react'</span>;
+
+<span class="hl-kw">function</span> <span class="hl-fn">Users</span>() {
+  <span class="hl-kw">const</span> [users, setUsers] = <span class="hl-fn">useState</span>([]);
+  <span class="hl-kw">const</span> [loading, setLoading] = <span class="hl-fn">useState</span>(<span class="hl-kw">true</span>);
+
+  <span class="hl-comment">// useEffect — page ሲጫን API call</span>
+  <span class="hl-fn">useEffect</span>(() => {
+    <span class="hl-fn">fetch</span>(<span class="hl-str">'http://localhost:3000/api/users'</span>)
+      .<span class="hl-fn">then</span>(res => res.<span class="hl-fn">json</span>())
+      .<span class="hl-fn">then</span>(data => {
+        <span class="hl-fn">setUsers</span>(data.data);
+        <span class="hl-fn">setLoading</span>(<span class="hl-kw">false</span>);
+      });
+  }, []);
+
+  <span class="hl-comment">// POST — አዲስ user ለማስጨምር</span>
+  <span class="hl-kw">async function</span> <span class="hl-fn">addUser</span>(name) {
+    <span class="hl-kw">const</span> res = <span class="hl-kw">await</span> <span class="hl-fn">fetch</span>(<span class="hl-str">'/api/users'</span>, {
+      method: <span class="hl-str">'POST'</span>,
+      headers: { <span class="hl-str">'Content-Type'</span>: <span class="hl-str">'application/json'</span> },
+      body: JSON.<span class="hl-fn">stringify</span>({ name }),
+    });
+    <span class="hl-kw">const</span> data = <span class="hl-kw">await</span> res.<span class="hl-fn">json</span>();
+    <span class="hl-fn">setUsers</span>(prev => [...prev, data.data]);
+  }
+
+  <span class="hl-kw">if</span> (loading) <span class="hl-kw">return</span> <span class="hl-tag">&lt;p&gt;</span>Loading...<span class="hl-tag">&lt;/p&gt;</span>;
+
+  <span class="hl-kw">return</span> (
+    <span class="hl-tag">&lt;ul&gt;</span>
+      {users.<span class="hl-fn">map</span>(u => (
+        <span class="hl-tag">&lt;li</span> <span class="hl-prop">key</span>={u.id}<span class="hl-tag">&gt;</span>{u.name}<span class="hl-tag">&lt;/li&gt;</span>
+      ))}
+    <span class="hl-tag">&lt;/ul&gt;</span>
+  );
+}</pre>
+    </div>
+  </div>
+
+  <!-- Key Takeaways -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-green">📌</div>
+      <div><div class="section-title">ዋና ዋና ነጥቦች <span>// Key Takeaways</span></div></div>
+    </div>
+    <div class="step-list">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <strong>🟢 Node.js = Server-side JavaScript</strong>
+          <p>JavaScript ን Browser ሳይሆን Computer (server) ላይ ያስሮጣል! V8 engine ይጠቀማል!<br><em style="color:#64748b;">Same JS you know, now running on the server side!</em></p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <strong>🚀 Express = Node.js Framework</strong>
+          <p>npm install express → const app = express() → app.get('/route', handler)<br><em style="color:#64748b;">Express makes routing, middleware and JSON APIs super simple.</em></p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <strong>📡 REST API — CRUD Operations</strong>
+          <p>GET (read), POST (create), PUT/PATCH (update), DELETE (delete) — ሁሉም routes ይሰራሉ!<br><em style="color:#64748b;">REST API = standard way for frontend and backend to communicate via HTTP.</em></p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <strong>🔗 React + Express = Full Stack!</strong>
+          <p>React ን fetch() ተጠቅሞ Express API ን ያነጋግራል — ሙሉ Full Stack App!<br><em style="color:#64748b;">React (frontend) + Express (backend) = complete web application!</em></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-green">🎯</div>
+      <div><div class="section-title">Quiz <span>// ምን ተማርን?</span></div></div>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-q">❓ REST API ውስጥ አዲስ ውሂብ ለመፍጠር (Create) የቱ HTTP method ይጠቀማሉ?<br>
+      <span style="font-size:13px;font-weight:400;color:#94a3b8;">Which HTTP method is used to CREATE new data in a REST API?</span></div>
+      <div class="quiz-options" id="quiz">
+        <div class="quiz-opt" onclick="answer(this,false)">
+          <span class="opt-letter">A</span> GET
+        </div>
+        <div class="quiz-opt" onclick="answer(this,true)">
+          <span class="opt-letter">B</span> POST ✅
+        </div>
+        <div class="quiz-opt" onclick="answer(this,false)">
+          <span class="opt-letter">C</span> DELETE
+        </div>
+        <div class="quiz-opt" onclick="answer(this,false)">
+          <span class="opt-letter">D</span> CONNECT
+        </div>
+      </div>
+      <div class="quiz-feedback" id="feedback"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>🟢 <strong>ክፍል 15 ተጠናቀቀ!</strong> Node.js & Express ተማርን! 🎉</p>
+    <p style="margin-top:8px;font-size:13px;">ቀጣይ ትምህርት: <strong style="color:var(--accent)">MongoDB & Mongoose — Database! 🍃</strong></p>
+    <p style="margin-top:8px;font-size:13px;">🌐 ሁሉም ትምህርቶች: <a href="https://ethiocodesoftselect.netlify.app/" target="_blank">ethiocodesoftselect.netlify.app</a></p>
+    <p style="margin-top:12px;"><a href="https://t.me/EthioCodeSoftSelect">✈ @EthioCodeSoftSelect</a></p>
+    <a class="next-btn" href="https://t.me/EthioCodeSoftSelect">ቻናሉን ክፈቱ → Join</a>
+    <div class="creator-footer">
+      <span>✍️ የሰራው:</span>
+      <strong>@AppMinds_ET</strong>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── API Simulator ───────────────────────────────
+  let dbUsers = [
+    { id: 1, name: 'Abel Tesfaye',  role: 'admin',     status: '🟢' },
+    { id: 2, name: 'Sara Kebede',   role: 'developer', status: '🟢' },
+    { id: 3, name: 'Kebe Haile',    role: 'designer',  status: '🟡' },
+  ];
+  let nextId = 4;
+
+  function renderTable() {
+    document.getElementById('usersTable').innerHTML =
+      `<tr><th>ID</th><th>Name</th><th>Role</th><th>Status</th></tr>` +
+      dbUsers.map(u => `
+        <tr>
+          <td style="font-family:'Fira Code',monospace;color:var(--accent);">${u.id}</td>
+          <td style="color:var(--text);">${u.name}</td>
+          <td style="color:var(--text-dim);">${u.role}</td>
+          <td>${u.status}</td>
+        </tr>
+      `).join('');
+  }
+
+  const apiScenarios = {
+    GET_ALL: {
+      req: `GET /api/users HTTP/1.1\nHost: localhost:3000`,
+      resGen: () => {
+        const json = JSON.stringify({ success: true, count: dbUsers.length, data: dbUsers }, null, 2);
+        return `<span class="status-ok">200 OK</span>\n\n` + colorJson(json);
+      }
+    },
+    GET_ONE: {
+      req: `GET /api/users/1 HTTP/1.1\nHost: localhost:3000`,
+      resGen: () => {
+        const u = dbUsers.find(u => u.id === 1);
+        if (!u) return `<span class="status-err">404 Not Found</span>\n\n{"error":"User not found"}`;
+        return `<span class="status-ok">200 OK</span>\n\n` + colorJson(JSON.stringify({ success: true, data: u }, null, 2));
+      }
+    },
+    POST: {
+      req: `POST /api/users HTTP/1.1\nContent-Type: application/json\n\n{\n  "name": "Dawit Alemu",\n  "role": "student"\n}`,
+      resGen: () => {
+        const newUser = { id: nextId++, name: 'Dawit Alemu', role: 'student', status: '🟢' };
+        dbUsers.push(newUser);
+        renderTable();
+        return `<span class="status-ok">201 Created</span>\n\n` + colorJson(JSON.stringify({ success: true, data: newUser }, null, 2));
+      }
+    },
+    PUT: {
+      req: `PUT /api/users/1 HTTP/1.1\nContent-Type: application/json\n\n{\n  "name": "Abel T.",\n  "role": "super-admin"\n}`,
+      resGen: () => {
+        dbUsers = dbUsers.map(u => u.id === 1 ? { ...u, name: 'Abel T.', role: 'super-admin' } : u);
+        renderTable();
+        const u = dbUsers.find(u => u.id === 1);
+        return `<span class="status-ok">200 OK</span>\n\n` + colorJson(JSON.stringify({ success: true, data: u }, null, 2));
+      }
+    },
+    DELETE: {
+      req: `DELETE /api/users/3 HTTP/1.1\nHost: localhost:3000`,
+      resGen: () => {
+        const exists = dbUsers.find(u => u.id === 3);
+        if (!exists) return `<span class="status-err">404 Not Found</span>\n\n{"error":"User not found"}`;
+        dbUsers = dbUsers.filter(u => u.id !== 3);
+        renderTable();
+        return `<span class="status-ok">200 OK</span>\n\n` + colorJson(JSON.stringify({ success: true, message: 'User deleted!' }, null, 2));
+      }
+    }
+  };
+
+  function colorJson(str) {
+    return str
+      .replace(/"([^"]+)":/g, '<span class="json-key">"$1"</span>:')
+      .replace(/: "([^"]+)"/g, ': <span class="json-str">"$1"</span>')
+      .replace(/: (\d+)/g, ': <span class="json-num">$1</span>')
+      .replace(/: (true|false)/g, ': <span class="status-ok">$1</span>');
+  }
+
+  function apiCall(type) {
+    const s = apiScenarios[type];
+    document.getElementById('apiRequest').textContent = s.req;
+    // small delay to feel like a real request
+    document.getElementById('apiResponse').innerHTML = '<span style="color:var(--text-dim);">Loading...</span>';
+    setTimeout(() => {
+      document.getElementById('apiResponse').innerHTML = s.resGen();
+    }, 300);
+  }
+
+  renderTable();
+
+  // ── Quiz ─────────────────────────────────────────
+  let answered = false;
+  function answer(el, correct) {
+    if (answered) return;
+    answered = true;
+    document.querySelectorAll('.quiz-opt').forEach(o => o.style.pointerEvents = 'none');
+    const fb = document.getElementById('feedback');
+    if (correct) {
+      el.classList.add('correct');
+      fb.className = 'quiz-feedback show correct';
+      fb.innerHTML = '✅ ትክክል ነው! <strong>POST</strong> = Create new data! CRUD: <code style="font-family:monospace">C</code>=POST, <code style="font-family:monospace">R</code>=GET, <code style="font-family:monospace">U</code>=PUT/PATCH, <code style="font-family:monospace">D</code>=DELETE<br><em style="opacity:0.7;font-size:12px;">app.post("/api/users", handler) in Express.</em>';
+    } else {
+      el.classList.add('wrong');
+      document.querySelectorAll('.quiz-opt')[1].classList.add('correct');
+      fb.className = 'quiz-feedback show wrong';
+      fb.innerHTML = '❌ ትክክል አይደለም! አዲስ ውሂብ ለመፍጠር <strong>POST</strong> ይጠቀሙ! GET=Read, POST=Create, PUT=Update, DELETE=Delete<br><em style="opacity:0.7;font-size:12px;">Remember CRUD: Create→POST, Read→GET, Update→PUT, Delete→DELETE</em>';
+    }
+  }
+</script>
+</body>
+</html>
